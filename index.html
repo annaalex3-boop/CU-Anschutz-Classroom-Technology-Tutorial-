@@ -1,0 +1,1568 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  />
+  <title>Touch Panel Click-Through Preview</title>
+  <link
+    rel="stylesheet"
+    href="styles.css?v=1782747233"
+  />
+</head>
+<body>
+  <button
+    id="tips-toggle"
+    class="tips-toggle"
+    onclick="toggleTips()"
+  >
+    Tips: On
+  </button>
+
+  <div class="page">
+    <h1>Touch Panel Click-Through Preview</h1>
+    <p>
+      Use this preview to click through the actual touch panel pages and adjust
+      hotspots visually.
+    </p>
+
+    <div class="toolbar">
+      <button class="nav-button" onclick="renderScreen('splash')">Splash</button>
+      <button class="nav-button" onclick="renderScreen('tutorialChoice')">Tutorial Choice</button>
+      <button class="nav-button" onclick="renderScreen('home')">Home</button>
+      <button class="nav-button" onclick="renderScreen('camera')">Camera</button>
+      <button class="nav-button" onclick="renderScreen('mic')">Mic</button>
+      <button class="nav-button" onclick="renderScreen('displayOptions')">Display</button>
+      <button class="nav-button" onclick="renderScreen('matrixRouting')">Matrix</button>
+      <button class="nav-button" onclick="renderScreen('help')">Help</button>
+      <button class="nav-button" onclick="renderScreen('shutdown')">Shutdown</button>
+    </div>
+
+    <div class="panel-frame">
+      <div class="panel-image-wrap">
+        <img
+          id="panel-image"
+          class="panel-image"
+          src="assets/images/screens/screen-home.png?v=1782747233"
+          alt="Touch panel screen"
+        />
+        <div id="hotspot-layer"></div>
+        <div
+          id="tip-tooltip"
+          class="tip-tooltip"
+        ></div>
+      </div>
+    </div>
+
+<script>
+const VERSION = "1782747233";
+const SCREENS = {
+  "camera": {
+    "hotspots": [
+      {
+        "action": "selectCamera",
+        "h": 14,
+        "id": "C-01",
+        "kind": "main",
+        "label": "Podium Camera",
+        "tipText": "Front-facing camera. Touch to select and adjust position.",
+        "w": 13,
+        "x": 20,
+        "y": 36
+      },
+      {
+        "action": "selectCamera",
+        "h": 14,
+        "id": "C-02",
+        "kind": "main",
+        "label": "Audience Camera",
+        "tipText": "Room-facing camera. Touch to select and adjust position.",
+        "w": 13,
+        "x": 20,
+        "y": 56
+      },
+      {
+        "action": "none",
+        "h": 12,
+        "id": "C-PRESET-01",
+        "kind": "main",
+        "label": "Preset 1",
+        "tipText": "Tap to recall a saved view. To save: Adjust the camera, then press and hold a preset for 3 seconds.",
+        "w": 7,
+        "x": 24,
+        "y": 85
+      },
+      {
+        "action": "none",
+        "h": 12,
+        "id": "C-PRESET-02",
+        "kind": "main",
+        "label": "Preset 2",
+        "tipText": "Tap to recall a saved view. To save: Adjust the camera, then press and hold a preset for 3 seconds.",
+        "w": 7,
+        "x": 33,
+        "y": 85
+      },
+      {
+        "action": "none",
+        "h": 12,
+        "id": "C-PRESET-03",
+        "kind": "main",
+        "label": "Preset 3",
+        "tipText": "Tap to recall a saved view. To save: Adjust the camera, then press and hold a preset for 3 seconds.",
+        "w": 7,
+        "x": 42,
+        "y": 85
+      },
+      {
+        "action": "none",
+        "h": 12,
+        "id": "C-PRESET-04",
+        "kind": "main",
+        "label": "Preset 4",
+        "tipText": "Tap to recall a saved view. To save: Adjust the camera, then press and hold a preset for 3 seconds.",
+        "w": 7,
+        "x": 51,
+        "y": 85
+      },
+      {
+        "action": "none",
+        "h": 12,
+        "id": "C-PRESET-05",
+        "kind": "main",
+        "label": "Preset 5",
+        "tipText": "Tap to recall a saved view. To save: Adjust the camera, then press and hold a preset for 3 seconds.",
+        "w": 7,
+        "x": 60,
+        "y": 85
+      },
+      {
+        "action": "none",
+        "h": 12,
+        "id": "C-PRESET-06",
+        "kind": "main",
+        "label": "Preset 6",
+        "tipText": "Tap to recall a saved view. To save: Adjust the camera, then press and hold a preset for 3 seconds.",
+        "w": 7,
+        "x": 69,
+        "y": 85
+      },
+      {
+        "action": "navigate",
+        "h": 10,
+        "id": "C-15",
+        "kind": "footer",
+        "label": "Return Home",
+        "target": "home",
+        "w": 15,
+        "x": 85,
+        "y": 5
+      }
+    ],
+    "imageFile": "screen-camera.png"
+  },
+  "displayOptions": {
+    "hotspots": [
+      {
+        "action": "none",
+        "h": 8,
+        "id": "D-01",
+        "kind": "main",
+        "label": "Left Projector On",
+        "tipText": "Use this only if the projector did not turn on automatically.",
+        "w": 12,
+        "x": 33,
+        "y": 40
+      },
+      {
+        "action": "none",
+        "h": 8,
+        "id": "D-02",
+        "kind": "main",
+        "label": "Left Projector Off",
+        "tipText": "Use this only if the projector does not turn off automatically.",
+        "w": 12,
+        "x": 33,
+        "y": 60
+      },
+      {
+        "action": "none",
+        "h": 8,
+        "id": "D-03",
+        "kind": "main",
+        "label": "Right Projector On",
+        "tipText": "Use this only if the projector did not turn on automatically.",
+        "w": 12,
+        "x": 55,
+        "y": 44
+      },
+      {
+        "action": "none",
+        "h": 8,
+        "id": "D-04",
+        "kind": "main",
+        "label": "Right Projector Off",
+        "tipText": "Use this only if the projector does not turn off automatically.",
+        "w": 12,
+        "x": 55,
+        "y": 60
+      },
+      {
+        "action": "navigate",
+        "h": 10,
+        "id": "D-05",
+        "kind": "footer",
+        "label": "Advanced Routing",
+        "target": "matrixRouting",
+        "tipText": "Use this for advanced display control, such as routing multiple sources to different screens.",
+        "w": 18,
+        "x": 77,
+        "y": 88
+      },
+      {
+        "action": "navigate",
+        "h": 10,
+        "id": "D-06",
+        "kind": "footer",
+        "label": "Return Home",
+        "target": "home",
+        "w": 15,
+        "x": 85,
+        "y": 5
+      }
+    ],
+    "imageFile": "screen-display-options.png"
+  },
+  "help": {
+    "hotspots": [
+      {
+        "action": "navigate",
+        "h": 100,
+        "id": "HP-01",
+        "kind": "full",
+        "label": "Touch Anywhere to Return",
+        "target": "home",
+        "w": 100,
+        "x": 0,
+        "y": 0
+      }
+    ],
+    "imageFile": "screen-help.png"
+  },
+  "home": {
+    "hotspots": [
+      {
+        "action": "selectSource",
+        "h": 33,
+        "id": "H-01",
+        "kind": "main",
+        "label": "Podium PC",
+        "tipText": "Touch here and Login to the PC in the Lectern",
+        "w": 34,
+        "x": 8,
+        "y": 5
+      },
+      {
+        "action": "selectSource",
+        "h": 33,
+        "id": "H-02",
+        "kind": "main",
+        "label": "Laptop / BYOD",
+        "tipText": "Touch here and then Connect the HDMI and USB cables located on the lectern to your personal Mac or PC Laptop",
+        "w": 34,
+        "x": 58,
+        "y": 5
+      },
+      {
+        "action": "selectSource",
+        "h": 33,
+        "id": "H-03",
+        "kind": "main",
+        "label": "Document Camera",
+        "tipText": "Touch here and then lift the Document Camera arm, it will automatically turn on",
+        "w": 34,
+        "x": 33,
+        "y": 43
+      },
+      {
+        "action": "navigate",
+        "h": 7,
+        "id": "H-10",
+        "kind": "footer",
+        "label": "Power",
+        "target": "shutdown",
+        "tipText": "Touch here when you are ready to shut down the room system",
+        "w": 7,
+        "x": 3,
+        "y": 88
+      },
+      {
+        "action": "navigate",
+        "h": 7,
+        "id": "H-05",
+        "kind": "footer",
+        "label": "Camera Controls",
+        "target": "camera",
+        "tipText": "Touch here to adjust the room cameras",
+        "w": 7,
+        "x": 12,
+        "y": 88
+      },
+      {
+        "action": "navigate",
+        "h": 7,
+        "id": "H-06",
+        "kind": "footer",
+        "label": "Mic Controls",
+        "target": "mic",
+        "tipText": "Touch here to adjust your mic volume",
+        "w": 7,
+        "x": 22,
+        "y": 88
+      },
+      {
+        "action": "toggleMute",
+        "h": 7,
+        "id": "H-11",
+        "kind": "footer",
+        "label": "Mute",
+        "tipText": "Touch here to mute or unmute room audio",
+        "w": 7,
+        "x": 71,
+        "y": 88
+      },
+      {
+        "action": "volumeFader",
+        "h": 8,
+        "id": "H-09",
+        "kind": "footer",
+        "label": "Volume Fader",
+        "tipText": "Drag here to adjust room audio volume",
+        "w": 35,
+        "x": 33,
+        "y": 86
+      },
+      {
+        "action": "navigate",
+        "h": 7,
+        "id": "H-07",
+        "kind": "footer",
+        "label": "Display Options",
+        "target": "displayOptions",
+        "tipText": "Touch here to choose display routing options",
+        "w": 7,
+        "x": 80,
+        "y": 88
+      },
+      {
+        "action": "navigate",
+        "h": 7,
+        "id": "H-08",
+        "kind": "footer",
+        "label": "Help",
+        "target": "help",
+        "tipText": "Touch here if you need classroom technology support",
+        "w": 7,
+        "x": 90,
+        "y": 88
+      }
+    ],
+    "imageFile": "screen-home.png"
+  },
+  "matrixRouting": {
+    "hotspots": [
+      {
+        "action": "none",
+        "h": 76,
+        "id": "M-TIP-01",
+        "kind": "main",
+        "label": "Routing Info Area",
+        "tipText": "Use this page to route sources to specific displays. Select a source in the Left or Right projector section to send it to that screen.",
+        "w": 100,
+        "x": 0,
+        "y": 12
+      },
+      {
+        "action": "selectMatrixSource",
+        "h": 16,
+        "id": "M-L-01",
+        "kind": "main",
+        "label": "Left Projector Source 1",
+        "projector": "left",
+        "w": 14,
+        "x": 14,
+        "y": 31
+      },
+      {
+        "action": "selectMatrixSource",
+        "h": 16,
+        "id": "M-L-02",
+        "kind": "main",
+        "label": "Left Projector Source 2",
+        "projector": "left",
+        "w": 14,
+        "x": 28,
+        "y": 31
+      },
+      {
+        "action": "selectMatrixSource",
+        "h": 16,
+        "id": "M-L-03",
+        "kind": "main",
+        "label": "Left Projector Source 3",
+        "projector": "left",
+        "w": 14,
+        "x": 43,
+        "y": 31
+      },
+      {
+        "action": "selectMatrixSource",
+        "h": 16,
+        "id": "M-L-04",
+        "kind": "main",
+        "label": "Left Projector Source 4",
+        "projector": "left",
+        "w": 14,
+        "x": 57,
+        "y": 31
+      },
+      {
+        "action": "selectMatrixSource",
+        "h": 16,
+        "id": "M-L-05",
+        "kind": "main",
+        "label": "Left Projector Source 5",
+        "projector": "left",
+        "w": 14,
+        "x": 72,
+        "y": 31
+      },
+      {
+        "action": "selectMatrixSource",
+        "h": 16,
+        "id": "M-R-01",
+        "kind": "main",
+        "label": "Right Projector Source 1",
+        "projector": "right",
+        "w": 14,
+        "x": 14,
+        "y": 58
+      },
+      {
+        "action": "selectMatrixSource",
+        "h": 16,
+        "id": "M-R-02",
+        "kind": "main",
+        "label": "Right Projector Source 2",
+        "projector": "right",
+        "w": 14,
+        "x": 28,
+        "y": 58
+      },
+      {
+        "action": "selectMatrixSource",
+        "h": 16,
+        "id": "M-R-03",
+        "kind": "main",
+        "label": "Right Projector Source 3",
+        "projector": "right",
+        "w": 14,
+        "x": 43,
+        "y": 58
+      },
+      {
+        "action": "selectMatrixSource",
+        "h": 16,
+        "id": "M-R-04",
+        "kind": "main",
+        "label": "Right Projector Source 4",
+        "projector": "right",
+        "w": 14,
+        "x": 58,
+        "y": 58
+      },
+      {
+        "action": "selectMatrixSource",
+        "h": 16,
+        "id": "M-R-05",
+        "kind": "main",
+        "label": "Right Projector Source 5",
+        "projector": "right",
+        "w": 14,
+        "x": 72,
+        "y": 58
+      },
+      {
+        "action": "navigate",
+        "h": 10,
+        "id": "M-11",
+        "kind": "footer",
+        "label": "Return Home",
+        "target": "home",
+        "w": 15,
+        "x": 85,
+        "y": 5
+      }
+    ],
+    "imageFile": "screen-matrix-routing.png"
+  },
+  "mic": {
+    "hotspots": [
+      {
+        "action": "toggleAllMicsMute",
+        "h": 14,
+        "id": "MC-01",
+        "kind": "main",
+        "label": "All Mics Mute",
+        "micKey": "all",
+        "tipText": "Click here to mute or unmute all room microphones at once.",
+        "w": 17,
+        "x": 73,
+        "y": 40
+      },
+      {
+        "action": "toggleMicMute",
+        "h": 13,
+        "id": "MC-02",
+        "kind": "main",
+        "label": "Mic 1 Mute",
+        "micKey": "mic1",
+        "tipText": "Click here to mute or unmute this microphone.",
+        "w": 9,
+        "x": 18,
+        "y": 67
+      },
+      {
+        "action": "toggleMicMute",
+        "h": 13,
+        "id": "MC-03",
+        "kind": "main",
+        "label": "Mic 2 Mute",
+        "micKey": "mic2",
+        "tipText": "Click here to mute or unmute this microphone.",
+        "w": 9,
+        "x": 39,
+        "y": 67
+      },
+      {
+        "action": "toggleMicMute",
+        "h": 13,
+        "id": "MC-04",
+        "kind": "main",
+        "label": "Mic 3 Mute",
+        "micKey": "mic3",
+        "tipText": "Click here to mute or unmute this microphone.",
+        "w": 9,
+        "x": 60,
+        "y": 67
+      },
+      {
+        "action": "toggleMicMute",
+        "h": 13,
+        "id": "MC-05",
+        "kind": "main",
+        "label": "Ceiling Mic Mute",
+        "micKey": "ceiling",
+        "tipText": "Click here to mute or unmute the ceiling microphones. These mics help remote participants in Zoom or Panopto hear the room and do not amplify sound in the room.",
+        "w": 17,
+        "x": 73,
+        "y": 58
+      },
+      {
+        "action": "micVolumeFader",
+        "h": 46,
+        "id": "MC-VOL-01-FADER",
+        "kind": "main",
+        "label": "Mic 1 Volume Fader",
+        "micKey": "mic1",
+        "tipText": "This shows the current microphone volume level.",
+        "w": 10,
+        "x": 8.5,
+        "y": 33
+      },
+      {
+        "action": "micVolumeFader",
+        "h": 46,
+        "id": "MC-VOL-02-FADER",
+        "kind": "main",
+        "label": "Mic 2 Volume Fader",
+        "micKey": "mic2",
+        "tipText": "This shows the current microphone volume level.",
+        "w": 10,
+        "x": 29.5,
+        "y": 33
+      },
+      {
+        "action": "micVolumeFader",
+        "h": 46,
+        "id": "MC-VOL-03-FADER",
+        "kind": "main",
+        "label": "Mic 3 Volume Fader",
+        "micKey": "mic3",
+        "tipText": "Click here to adjust the volume of this microphone.",
+        "w": 10,
+        "x": 50.5,
+        "y": 33
+      },
+      {
+        "action": "micVolumeUp",
+        "h": 8,
+        "id": "MC-VOL-01-PLUS",
+        "kind": "main",
+        "label": "Mic 1 Volume Up",
+        "micKey": "mic1",
+        "tipText": "Click here to raise this microphone's volume.",
+        "w": 9,
+        "x": 18,
+        "y": 34
+      },
+      {
+        "action": "micVolumeDown",
+        "h": 8,
+        "id": "MC-VOL-01-MINUS",
+        "kind": "main",
+        "label": "Mic 1 Volume Down",
+        "micKey": "mic1",
+        "tipText": "Click here to lower this microphone's volume.",
+        "w": 9,
+        "x": 18,
+        "y": 55
+      },
+      {
+        "action": "micVolumeUp",
+        "h": 8,
+        "id": "MC-VOL-02-PLUS",
+        "kind": "main",
+        "label": "Mic 2 Volume Up",
+        "micKey": "mic2",
+        "tipText": "Click here to raise this microphone's volume.",
+        "w": 9,
+        "x": 39,
+        "y": 34
+      },
+      {
+        "action": "micVolumeDown",
+        "h": 8,
+        "id": "MC-VOL-02-MINUS",
+        "kind": "main",
+        "label": "Mic 2 Volume Down",
+        "micKey": "mic2",
+        "tipText": "Click here to lower this microphone's volume.",
+        "w": 9,
+        "x": 39,
+        "y": 55
+      },
+      {
+        "action": "micVolumeUp",
+        "h": 8,
+        "id": "MC-VOL-03-PLUS",
+        "kind": "main",
+        "label": "Mic 3 Volume Up",
+        "micKey": "mic3",
+        "tipText": "Click here to raise this microphone's volume.",
+        "w": 9,
+        "x": 60,
+        "y": 34
+      },
+      {
+        "action": "micVolumeDown",
+        "h": 8,
+        "id": "MC-VOL-03-MINUS",
+        "kind": "main",
+        "label": "Mic 3 Volume Down",
+        "micKey": "mic3",
+        "tipText": "Click here to lower this microphone's volume.",
+        "w": 9,
+        "x": 60,
+        "y": 55
+      },
+      {
+        "action": "navigate",
+        "h": 10,
+        "id": "MC-14",
+        "kind": "footer",
+        "label": "Return Home",
+        "target": "home",
+        "w": 15,
+        "x": 85,
+        "y": 5
+      }
+    ],
+    "imageFile": "screen-mic-controls.png"
+  },
+  "shutdown": {
+    "hotspots": [
+      {
+        "action": "navigate",
+        "h": 16,
+        "id": "SD-01",
+        "kind": "main",
+        "label": "Power Off System Now",
+        "target": "start",
+        "w": 26,
+        "x": 24,
+        "y": 40
+      },
+      {
+        "action": "navigate",
+        "h": 16,
+        "id": "SD-02",
+        "kind": "main",
+        "label": "Cancel",
+        "target": "home",
+        "w": 24,
+        "x": 50,
+        "y": 40
+      }
+    ],
+    "imageFile": "screen-shutdown.png"
+  },
+  "splash": {
+    "hotspots": [
+      {
+        "action": "navigate",
+        "h": 100,
+        "id": "SP-01",
+        "kind": "full",
+        "label": "Enter Training",
+        "target": "tutorialChoice",
+        "w": 100,
+        "x": 0,
+        "y": 0
+      }
+    ],
+    "imageFile": "screen-splash.png"
+  },
+  "start": {
+    "hotspots": [
+      {
+        "action": "navigate",
+        "h": 100,
+        "id": "S-01",
+        "kind": "full",
+        "label": "Touch Anywhere to Start",
+        "target": "home",
+        "w": 100,
+        "x": 0,
+        "y": 0
+      }
+    ],
+    "imageFile": "screen-start.png"
+  },
+  "tutorialChoice": {
+    "hotspots": [
+      {
+        "action": "chooseTutorial",
+        "h": 14,
+        "id": "TC-01",
+        "kind": "main",
+        "label": "Self-Guided Exploration",
+        "target": "home",
+        "tutorialMode": "selfGuided",
+        "w": 74,
+        "x": 13,
+        "y": 33
+      },
+      {
+        "action": "chooseTutorial",
+        "h": 13,
+        "id": "TC-02",
+        "kind": "main",
+        "label": "In-Room Presentation Guided Tour",
+        "target": "home",
+        "tutorialMode": "inRoomGuided",
+        "w": 74,
+        "x": 13,
+        "y": 50
+      },
+      {
+        "action": "chooseTutorial",
+        "h": 13,
+        "id": "TC-03",
+        "kind": "main",
+        "label": "Hybrid Presentation Guided Tour",
+        "target": "home",
+        "tutorialMode": "hybridGuided",
+        "w": 74,
+        "x": 13,
+        "y": 65
+      }
+    ],
+    "imageFile": "screen-start.png"
+  }
+};
+const GUIDED_TOURS = {
+  "hybridGuided": [
+    {
+      "body": "This guided tour walks through the recommended controls for presenting to both in-room and remote participants.",
+      "highlightId": null,
+      "overlayBottom": "40%",
+      "overlayLeft": "15%",
+      "screen": "home",
+      "title": "Hybrid Guided Tour"
+    },
+    {
+      "body": "Start by selecting what content remote and in-room participants need to see.",
+      "highlightId": "H-01",
+      "overlayBottom": "0%",
+      "overlayLeft": "20%",
+      "screen": "home",
+      "title": "Step 1: Choose a Source"
+    },
+    {
+      "body": "Choose the podium camera for the instructor view or the audience camera for the room view.",
+      "highlightId": "C-01",
+      "overlayBottom": "33%",
+      "overlayLeft": "33%",
+      "screen": "camera",
+      "title": "Step 2: Select a Camera"
+    },
+    {
+      "body": "Camera presets help quickly recall saved camera positions for common teaching and presentation scenarios.",
+      "highlightId": "C-PRESET-01",
+      "overlayBottom": "67%",
+      "overlayLeft": "18%",
+      "screen": "camera",
+      "title": "Step 3: Use Camera Presets"
+    },
+    {
+      "body": "Ceiling microphones help remote participants hear voices in the room. Ceiling mics do not amplify sound in the room.",
+      "highlightId": "MC-05",
+      "overlayBottom": "16%",
+      "overlayLeft": "2%",
+      "screen": "mic",
+      "title": "Step 4: Review Ceiling Microphones"
+    },
+    {
+      "body": "Use All Mics Mute when you need to quickly mute classroom microphones for remote participants.",
+      "highlightId": "MC-01",
+      "overlayBottom": "39%",
+      "overlayLeft": "2%",
+      "screen": "mic",
+      "title": "Step 5: Mute Controls"
+    },
+    {
+      "body": "When the class or meeting is complete, shut down the room system.",
+      "highlightId": "H-10",
+      "overlayBottom": "18%",
+      "overlayLeft": "0%",
+      "screen": "home",
+      "title": "Step 6: End Your Session"
+    }
+  ],
+  "inRoomGuided": [
+    {
+      "body": "This guided tour walks through the basic steps for presenting to people physically present in the classroom.",
+      "highlightId": null,
+      "overlayBottom": "40%",
+      "overlayLeft": "15%",
+      "screen": "home",
+      "title": "In-Room Guided Tour"
+    },
+    {
+      "body": "Start by choosing the source you want to present. Use Podium PC for the classroom computer, Laptop/BYOD for your own device, or Document Camera for physical materials.",
+      "highlightId": "H-01",
+      "overlayBottom": "0%",
+      "overlayLeft": "15%",
+      "screen": "home",
+      "title": "Step 1: Choose a Source"
+    },
+    {
+      "body": "Use the room volume fader to adjust audio playback for the classroom.",
+      "highlightId": "H-09",
+      "overlayBottom": "18%",
+      "overlayLeft": "26%",
+      "screen": "home",
+      "title": "Step 2: Adjust Room Volume"
+    },
+    {
+      "body": "When finished, use the power control to shut down the room system so the classroom is ready for the next session.",
+      "highlightId": "H-10",
+      "overlayBottom": "18%",
+      "overlayLeft": "0%",
+      "screen": "home",
+      "title": "Step 3: End Your Session"
+    }
+  ]
+};
+
+let tipsEnabled = true;
+let isMuted = false;
+let activeSource = null;
+let activeCamera = null;
+let presetPressTimer = null;
+let presetWasSavedThisPress = false;
+let activePresetId = null;
+let presetStatusText = "";
+let presetStatusTimeout = null;
+let selectedTutorialMode = null;
+let guidedTourActive = false;
+let guidedTourKey = null;
+let guidedStepIndex = 0;
+let matrixRoutingSelection = {
+  left: null,
+  right: null
+};
+let micMuteState = {
+  all: false,
+  mic1: false,
+  mic2: false,
+  mic3: false,
+  ceiling: false
+};
+let micVolumeState = {
+  mic1: 50,
+  mic2: 50,
+  mic3: 50
+};
+let volumeLevel = 50;
+let draggingVolume = false;
+let activeVolumeElement = null;
+
+function imagePath(fileName) {
+  return "assets/images/screens/" + fileName + "?v=" + VERSION;
+}
+
+function toggleTips() {
+  tipsEnabled = !tipsEnabled;
+  const button = document.getElementById('tips-toggle');
+  button.textContent = tipsEnabled ? 'Tips: On' : 'Tips: Off';
+
+  if (tipsEnabled) {
+    button.classList.remove('tips-off');
+  } else {
+    button.classList.add('tips-off');
+  }
+
+  hideTip();
+}
+
+function showTip(event, text) {
+  if (!tipsEnabled || !text) {
+    return;
+  }
+
+  const tooltip = document.getElementById('tip-tooltip');
+  tooltip.textContent = text;
+  tooltip.classList.add('visible');
+  moveTip(event);
+}
+
+function moveTip(event) {
+  const tooltip = document.getElementById('tip-tooltip');
+
+  if (!tooltip) {
+    return;
+  }
+
+  tooltip.style.left = event.clientX + 14 + 'px';
+  tooltip.style.top = event.clientY + 14 + 'px';
+}
+
+function hideTip() {
+  const tooltip = document.getElementById('tip-tooltip');
+
+  if (tooltip) {
+    tooltip.classList.remove('visible');
+  }
+}
+
+function updateStatusReadout() {
+  const readout = document.getElementById('status-readout');
+
+  if (!readout) {
+    return;
+  }
+
+  const src = activeSource ? activeSource : 'none';
+  const cam = activeCamera ? activeCamera : 'none';
+  const mode = selectedTutorialMode ? selectedTutorialMode : 'none';
+
+  readout.textContent = `Tutorial mode: ${mode} | Active source: ${src} | Active camera: ${cam} | Main muted: ${isMuted ? 'yes' : 'no'} | All mics muted: ${micMuteState.all ? 'yes' : 'no'} | Mic 1: ${micVolumeState.mic1}% | Mic 2: ${micVolumeState.mic2}% | Mic 3: ${micVolumeState.mic3}% | Volume: ${volumeLevel}%`;
+}
+
+function showCameraPresetStatus(message) {
+  presetStatusText = message;
+  const status = document.getElementById('camera-preset-status');
+
+  if (status) {
+    status.textContent = message;
+    status.classList.add('visible');
+  }
+
+  if (presetStatusTimeout) {
+    clearTimeout(presetStatusTimeout);
+  }
+
+  presetStatusTimeout = setTimeout(() => {
+    presetStatusText = "";
+    const statusToHide = document.getElementById('camera-preset-status');
+
+    if (statusToHide) {
+      statusToHide.classList.remove('visible');
+      statusToHide.textContent = "";
+    }
+  }, 1000);
+}
+
+function startPresetPress(event, hotspot, div) {
+  event.stopPropagation();
+  hideTip();
+  presetWasSavedThisPress = false;
+  activePresetId = hotspot.id;
+  div.classList.add('preset-pressing');
+
+  if (presetPressTimer) {
+    clearTimeout(presetPressTimer);
+  }
+
+  presetPressTimer = setTimeout(() => {
+    presetWasSavedThisPress = true;
+    showCameraPresetStatus('Saved');
+  }, 1000);
+}
+
+function endPresetPress(event, hotspot, div) {
+  event.stopPropagation();
+
+  if (presetPressTimer) {
+    clearTimeout(presetPressTimer);
+    presetPressTimer = null;
+  }
+
+  div.classList.remove('preset-pressing');
+
+  if (!presetWasSavedThisPress) {
+    showCameraPresetStatus('Recalled');
+  }
+
+  presetWasSavedThisPress = false;
+  activePresetId = null;
+}
+
+function setVolumeFromPointer(event, div) {
+  const rect = div.getBoundingClientRect();
+  const x = event.clientX - rect.left;
+  let pct = (x / rect.width) * 100;
+  pct = Math.max(0, Math.min(100, pct));
+  volumeLevel = Math.round(pct);
+  updateVolumeVisual(div);
+  updateStatusReadout();
+}
+
+function updateVolumeVisual(div) {
+  const fill = div.querySelector('.volume-fill');
+  const knob = div.querySelector('.volume-knob');
+
+  if (fill) {
+    fill.style.width = volumeLevel + '%';
+  }
+
+  if (knob) {
+    knob.style.left = 'calc(' + volumeLevel + '% - 6px)';
+  }
+}
+
+function updateAllMicsState() {
+  micMuteState.all =
+    micMuteState.mic1 &&
+    micMuteState.mic2 &&
+    micMuteState.mic3 &&
+    micMuteState.ceiling;
+}
+
+function clampMicVolume(value) {
+  return Math.max(0, Math.min(100, value));
+}
+
+function changeMicVolume(micKey, amount) {
+  const currentValue = micVolumeState[micKey] ?? 50;
+  micVolumeState[micKey] = clampMicVolume(currentValue + amount);
+  renderScreen('mic');
+}
+
+function updateMicVolumeVisual(div, micKey) {
+  const value = micVolumeState[micKey] ?? 50;
+  const fill = div.querySelector('.mic-volume-fill');
+  const knob = div.querySelector('.mic-volume-knob');
+
+  if (fill) {
+    fill.style.height = value + '%';
+  }
+
+  if (knob) {
+    knob.style.bottom = 'calc(' + value + '% - 6px)';
+  }
+}
+
+function addTutorialChoiceOverlay(layer) {
+  const overlay = document.createElement('div');
+  overlay.className = 'tutorial-choice-overlay';
+  overlay.innerHTML = `
+    <div class="tutorial-choice-panel">
+      <div class="tutorial-choice-title">
+        Choose Your Classroom Technology Tutorial
+      </div>
+      <div class="tutorial-choice-subtitle">
+        Select the experience that best matches how you plan to use the classroom touch panel.
+      </div>
+      <div class="tutorial-choice-card tc-card-01">
+        <div class="tutorial-choice-card-title">Self-Guided Exploration</div>
+        <div class="tutorial-choice-card-body">
+          Explore the touch panel freely at your own pace. Tips are available throughout the tutorial.
+        </div>
+      </div>
+      <div class="tutorial-choice-card tc-card-02">
+        <div class="tutorial-choice-card-title">In-Room Presentation Guided Tour</div>
+        <div class="tutorial-choice-card-body">
+          Follow a guided walkthrough for presenting to students physically present in the classroom.
+        </div>
+      </div>
+      <div class="tutorial-choice-card tc-card-03">
+        <div class="tutorial-choice-card-title">Hybrid Presentation Guided Tour</div>
+        <div class="tutorial-choice-card-body">
+          Follow a guided walkthrough for presenting to both in-room and remote participants.
+        </div>
+      </div>
+    </div>
+  `;
+  layer.appendChild(overlay);
+}
+
+function startGuidedTour(tourKey) {
+  guidedTourActive = true;
+  guidedTourKey = tourKey;
+  guidedStepIndex = 0;
+  selectedTutorialMode = tourKey;
+  const step = GUIDED_TOURS[tourKey][guidedStepIndex];
+  renderScreen(step.screen);
+}
+
+function exitGuidedTour() {
+  guidedTourActive = false;
+  guidedTourKey = null;
+  guidedStepIndex = 0;
+  selectedTutorialMode = null;
+  renderScreen('tutorialChoice');
+}
+
+function goGuidedStep(direction) {
+  if (!guidedTourActive || !guidedTourKey) {
+    return;
+  }
+
+  const steps = GUIDED_TOURS[guidedTourKey];
+  guidedStepIndex = guidedStepIndex + direction;
+
+  if (guidedStepIndex < 0) {
+    guidedStepIndex = 0;
+  }
+
+  if (guidedStepIndex >= steps.length) {
+    guidedTourActive = false;
+    guidedTourKey = null;
+    guidedStepIndex = 0;
+    renderScreen('home');
+    return;
+  }
+
+  renderScreen(steps[guidedStepIndex].screen);
+}
+
+function addGuidedOverlay(layer) {
+  if (!guidedTourActive || !guidedTourKey) {
+    return;
+  }
+
+  const steps = GUIDED_TOURS[guidedTourKey];
+  const step = steps[guidedStepIndex];
+  const overlay = document.createElement('div');
+  overlay.className = 'guided-step-overlay';
+
+  const overlayLeft = step.overlayLeft || '4%';
+  const overlayBottom = step.overlayBottom || '4%';
+  const overlayWidth = step.overlayWidth || '';
+
+  overlay.style.left = overlayLeft;
+  overlay.style.bottom = overlayBottom;
+
+  if (overlayWidth) {
+    overlay.style.width = overlayWidth;
+  }
+
+  const isIntroStep = guidedStepIndex === 0;
+
+const total = steps.length - 1;
+const stepNum = isIntroStep
+  ? 0
+  : guidedStepIndex;
+``
+  const nextLabel = guidedStepIndex === steps.length - 1 ? 'Finish' : 'Next';
+
+  overlay.innerHTML = `
+    <div class="guided-step-panel">
+      <div class="guided-step-count">
+  ${isIntroStep ? 'Overview' : `Step ${stepNum} of ${total}`}
+</div>
+      <div class="guided-step-title">${step.title}</div>
+      <div class="guided-step-body">${step.body}</div>
+      <div class="guided-step-buttons">
+        <button class="guided-button" id="guided-back-button">Back</button>
+        <button class="guided-button guided-exit" id="guided-exit-button">
+          Exit Guided Tour
+        </button>
+        <button class="guided-button guided-next" id="guided-next-button">
+          ${nextLabel}
+        </button>
+      </div>
+    </div>
+  `;
+
+  layer.appendChild(overlay);
+
+  const back = document.getElementById('guided-back-button');
+  const exit = document.getElementById('guided-exit-button');
+  const next = document.getElementById('guided-next-button');
+
+  back.disabled = guidedStepIndex === 0;
+
+  back.addEventListener('click', (event) => {
+    event.stopPropagation();
+    goGuidedStep(-1);
+  });
+
+  exit.addEventListener('click', (event) => {
+    event.stopPropagation();
+    exitGuidedTour();
+  });
+
+  next.addEventListener('click', (event) => {
+    event.stopPropagation();
+    goGuidedStep(1);
+  });
+}
+
+function renderScreen(screenName) {
+  hideTip();
+  const screen = SCREENS[screenName];
+
+  if (!screen) {
+    return;
+  }
+
+  const img = document.getElementById('panel-image');
+  const layer = document.getElementById('hotspot-layer');
+  const label = document.getElementById('current-screen-label');
+
+  img.src = imagePath(screen.imageFile);
+  img.alt = screenName + ' screen';
+  if (label) {
+  label.textContent = 'Current screen: ' + screenName;
+}
+  layer.innerHTML = '';
+
+  if (screenName === 'tutorialChoice') {
+    addTutorialChoiceOverlay(layer);
+  }
+
+  const currentGuidedStep =
+    guidedTourActive && guidedTourKey
+      ? GUIDED_TOURS[guidedTourKey][guidedStepIndex]
+      : null;
+
+  screen.hotspots.forEach(h => {
+    const div = document.createElement('div');
+    div.className = 'hotspot ' + (h.kind || 'main');
+
+    if (currentGuidedStep && currentGuidedStep.highlightId === h.id) {
+      div.classList.add('guided-highlight');
+    }
+
+    if (h.id === 'H-11' && isMuted) {
+      div.classList.add('muted-active');
+    }
+
+    if (h.id && h.id.startsWith('TC-')) {
+      div.classList.add('tutorial-choice-hotspot');
+    }
+
+    if (h.id && h.id.startsWith('M-TIP')) {
+      div.classList.add('matrix-tip-hotspot');
+    }
+
+    if (h.action === 'selectMatrixSource') {
+      div.classList.add('matrix-source-hotspot');
+
+      if (
+        h.projector &&
+        matrixRoutingSelection[h.projector] === h.id
+      ) {
+        div.classList.add('matrix-source-selected');
+      }
+    }
+
+    if (h.action === 'toggleAllMicsMute' || h.action === 'toggleMicMute') {
+      div.classList.add('mic-hotspot');
+    }
+
+    if (
+      (h.action === 'toggleAllMicsMute' || h.action === 'toggleMicMute') &&
+      h.micKey &&
+      micMuteState[h.micKey]
+    ) {
+      div.classList.add('mic-muted-active');
+    }
+
+    if (h.action === 'selectSource') {
+      div.classList.add('source-hotspot');
+
+      if (activeSource === h.id) {
+        div.classList.add('source-active');
+      }
+    }
+
+    if (h.action === 'selectCamera') {
+      div.classList.add('camera-hotspot');
+
+      if (activeCamera === h.id) {
+        div.classList.add('camera-active');
+      }
+    }
+
+    if (h.id && h.id.startsWith('C-PRESET')) {
+      div.classList.add('camera-preset-hotspot');
+
+      div.addEventListener('pointerdown', (event) => {
+        if (div.setPointerCapture) {
+          div.setPointerCapture(event.pointerId);
+        }
+        startPresetPress(event, h, div);
+      });
+
+      div.addEventListener('pointerup', (event) => {
+        endPresetPress(event, h, div);
+      });
+
+      div.addEventListener('pointercancel', (event) => {
+        endPresetPress(event, h, div);
+      });
+
+      div.addEventListener('pointerleave', (event) => {
+        if (activePresetId === h.id) {
+          endPresetPress(event, h, div);
+        }
+      });
+    }
+
+    if (h.id && h.id.startsWith('D-')) {
+      div.classList.add('display-tip-hotspot');
+    }
+
+    if (h.action === 'micVolumeUp' || h.action === 'micVolumeDown') {
+      div.classList.add('mic-volume-button-hotspot');
+    }
+
+    if (h.action === 'micVolumeFader') {
+      div.classList.add('mic-volume-fader-hotspot');
+    }
+
+    if (h.action === 'volumeFader') {
+      div.classList.add('volume-hotspot');
+    }
+
+    div.style.left = h.x + '%';
+    div.style.top = h.y + '%';
+    div.style.width = h.w + '%';
+    div.style.height = h.h + '%';
+    div.removeAttribute('title');
+
+    if (h.tipText) {
+      div.addEventListener('mouseenter', (event) => {
+        showTip(event, h.tipText);
+      });
+
+      div.addEventListener('mousemove', (event) => {
+        moveTip(event);
+      });
+
+      div.addEventListener('mouseleave', () => {
+        hideTip();
+      });
+    }
+
+    const span = document.createElement('span');
+    span.className = 'hotspot-label';
+    span.textContent = h.id;
+    div.appendChild(span);
+
+    if (h.action === 'selectSource') {
+      const dot = document.createElement('span');
+      dot.className = 'source-dot';
+      div.appendChild(dot);
+    }
+
+    if (h.action === 'volumeFader') {
+      const fill = document.createElement('span');
+      fill.className = 'volume-fill';
+      div.appendChild(fill);
+
+      const knob = document.createElement('span');
+      knob.className = 'volume-knob';
+      div.appendChild(knob);
+
+      updateVolumeVisual(div);
+
+      div.addEventListener('pointerdown', (event) => {
+        event.stopPropagation();
+        draggingVolume = true;
+        activeVolumeElement = div;
+        setVolumeFromPointer(event, div);
+      });
+    }
+
+    if (h.action === 'micVolumeFader') {
+      const fill = document.createElement('span');
+      fill.className = 'mic-volume-fill';
+      div.appendChild(fill);
+
+      const knob = document.createElement('span');
+      knob.className = 'mic-volume-knob';
+      div.appendChild(knob);
+
+      updateMicVolumeVisual(div, h.micKey);
+    }
+
+    div.addEventListener('click', (event) => {
+      event.stopPropagation();
+      hideTip();
+
+      if (h.id && h.id.startsWith('C-PRESET')) {
+        return;
+      }
+
+      if (h.action === 'micVolumeFader') {
+        return;
+      }
+
+      if (h.action === 'volumeFader') {
+        return;
+      }
+
+      if (h.action === 'chooseTutorial') {
+        if (h.tutorialMode === 'selfGuided') {
+          guidedTourActive = false;
+          selectedTutorialMode = 'selfGuided';
+          renderScreen('home');
+          return;
+        }
+
+        startGuidedTour(h.tutorialMode);
+        return;
+      }
+
+      if (h.action === 'selectMatrixSource' && h.projector) {
+        matrixRoutingSelection[h.projector] = h.id;
+        renderScreen('matrixRouting');
+        return;
+      }
+
+      if (h.action === 'selectSource') {
+        activeSource = h.id;
+        renderScreen('home');
+        return;
+      }
+
+      if (h.action === 'selectCamera') {
+        activeCamera = h.id;
+        renderScreen('camera');
+        return;
+      }
+
+      if (h.action === 'toggleAllMicsMute') {
+        const newState = !micMuteState.all;
+        micMuteState.all = newState;
+        micMuteState.mic1 = newState;
+        micMuteState.mic2 = newState;
+        micMuteState.mic3 = newState;
+        micMuteState.ceiling = newState;
+        renderScreen('mic');
+        return;
+      }
+
+      if (h.action === 'toggleMicMute' && h.micKey) {
+        micMuteState[h.micKey] = !micMuteState[h.micKey];
+        updateAllMicsState();
+        renderScreen('mic');
+        return;
+      }
+
+      if (h.action === 'micVolumeUp' && h.micKey) {
+        changeMicVolume(h.micKey, 10);
+        return;
+      }
+
+      if (h.action === 'micVolumeDown' && h.micKey) {
+        changeMicVolume(h.micKey, -10);
+        return;
+      }
+
+      if (h.action === 'navigate' && h.target) {
+        renderScreen(h.target);
+        return;
+      }
+
+      if (h.action === 'toggleMute') {
+        isMuted = !isMuted;
+        renderScreen('home');
+        return;
+      }
+    });
+
+    layer.appendChild(div);
+  });
+
+  if (screenName === 'splash') {
+    const splashText = document.createElement('div');
+    splashText.id = 'splash-begin-text';
+    splashText.className = 'splash-begin-text';
+    splashText.textContent = 'Click Anywhere to Begin Tutorial';
+    layer.appendChild(splashText);
+  }
+
+  if (screenName === 'camera') {
+    const presetStatus = document.createElement('div');
+    presetStatus.id = 'camera-preset-status';
+    presetStatus.className = 'camera-preset-status';
+
+    if (presetStatusText) {
+      presetStatus.textContent = presetStatusText;
+      presetStatus.classList.add('visible');
+    }
+
+    layer.appendChild(presetStatus);
+  }
+
+  addGuidedOverlay(layer);
+  updateStatusReadout();
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  renderScreen('splash');
+
+  window.addEventListener('pointermove', (event) => {
+    if (draggingVolume && activeVolumeElement) {
+      setVolumeFromPointer(event, activeVolumeElement);
+    }
+  });
+
+  window.addEventListener('pointerup', () => {
+    draggingVolume = false;
+    activeVolumeElement = null;
+  });
+});
+</script>
+</body>
+</html>

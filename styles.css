@@ -1,0 +1,490 @@
+
+body {
+  font-family: Arial, sans-serif;
+  background: #CFB87C;
+  color: black;
+  margin: 0;
+  padding: 24px;
+}
+
+.tip-tooltip {
+  position: fixed;
+  z-index: 10000;
+  max-width: 260px;
+  background: rgba(15, 23, 42, .96);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, .25);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.35;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .35);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+.tip-tooltip.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.tips-toggle {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 9999;
+  background: #2563eb;
+  color: white;
+  border: 1px solid rgba(255, 255, 255, .35);
+  border-radius: 999px;
+  padding: 10px 16px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .35);
+}
+
+.tips-toggle:hover {
+  background: #1d4ed8;
+}
+
+.tips-toggle.tips-off {
+  background: #475569;
+}
+
+.tips-toggle.tips-off:hover {
+  background: #334155;
+}
+
+.page {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+h1 {
+  margin-top: 0;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.nav-button {
+  background: #1f2937;
+  color: white;
+  border: 1px solid #475569;
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+.panel-frame {
+  margin-top: 20px;
+  background: #111827;
+  padding: 20px;
+  border-radius: 20px;
+  border: 1px solid #334155;
+}
+
+.panel-image-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.panel-image {
+  width: 100%;
+  display: block;
+  border-radius: 20px;
+}
+
+#hotspot-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.hotspot {
+  position: absolute;
+  box-sizing: border-box;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.hotspot.main,
+.hotspot.footer,
+.hotspot.full {
+  border: none;
+  background: transparent;
+}
+
+.hotspot:hover {
+  box-shadow: none;
+}
+
+.hotspot-label {
+  display: none;
+}
+
+.splash-begin-text {
+  position: absolute;
+  left: 50%;
+  bottom: 7.5%;
+  transform: translateX(-50%);
+  z-index: 90;
+  color: black;
+  background: transparent;
+  border: none;
+  padding: 0;
+  min-width: 520px;
+  font-size: 32px;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: .2px;
+  line-height: 1.2;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, .45);
+  pointer-events: none;
+}
+
+.tutorial-choice-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: rgba(15, 23, 42, .62);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.tutorial-choice-panel {
+  width: 74%;
+  max-width: 850px;
+  border-radius: 26px;
+  background: rgba(248, 250, 252, .94);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .42);
+  padding: 30px 34px;
+  color: #0f172a;
+}
+
+.tutorial-choice-title {
+  font-size: 34px;
+  font-weight: 800;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.tutorial-choice-subtitle {
+  font-size: 19px;
+  text-align: center;
+  line-height: 1.35;
+  margin-bottom: 22px;
+  color: #334155;
+}
+
+.tutorial-choice-card {
+  border: 2px solid rgba(15, 23, 42, .22);
+  border-radius: 18px;
+  background: white;
+  margin: 14px 0;
+  padding: 16px 20px;
+  box-shadow: 0 5px 13px rgba(15, 23, 42, .12);
+}
+
+.tutorial-choice-card-title {
+  font-size: 23px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.tutorial-choice-card-body {
+  font-size: 16px;
+  line-height: 1.35;
+  color: #334155;
+}
+
+.tutorial-choice-hotspot {
+  z-index: 60;
+  border: 2px solid rgba(37, 99, 235, .22);
+  background: rgba(37, 99, 235, .04);
+}
+
+.tutorial-choice-hotspot:hover {
+  background: rgba(37, 99, 235, .14);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, .18) inset;
+}
+
+.guided-step-overlay {
+  position: absolute;
+  z-index: 95;
+  pointer-events: none;
+}
+
+.guided-step-panel {
+  max-width: 720px;
+  background: rgba(248, 250, 252, .98);
+  color: #0f172a;
+  border-radius: 22px;
+  padding: 20px 24px;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, .42);
+  border: 1px solid rgba(15, 23, 42, .14);
+  pointer-events: auto;
+}
+
+.guided-step-count {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  font-weight: 800;
+  color: #2563eb;
+  margin-bottom: 6px;
+}
+
+.guided-step-title {
+  font-size: 26px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.guided-step-body {
+  font-size: 17px;
+  line-height: 1.42;
+  color: #334155;
+  margin-bottom: 16px;
+}
+
+.guided-step-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.guided-button {
+  border: none;
+  border-radius: 999px;
+  padding: 10px 16px;
+  font-weight: 800;
+  cursor: pointer;
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.guided-button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.guided-button.guided-next {
+  background: #2563eb;
+  color: white;
+}
+
+.guided-button.guided-exit {
+  background: #475569;
+  color: white;
+}
+
+.guided-highlight {
+  border: 3px solid #2563eb !important;
+  background: rgba(37, 99, 235, .22) !important;
+  box-shadow:
+    0 0 0 5px rgba(37, 99, 235, .18),
+    0 0 22px rgba(37, 99, 235, .55) !important;
+  z-index: 70;
+}
+
+.display-tip-hotspot {
+  border: 2px solid #14b8a6;
+  background: rgba(20, 184, 166, .22);
+}
+
+.matrix-tip-hotspot {
+  border: 2px solid #22c55e;
+  background: rgba(34, 197, 94, .15);
+}
+
+.matrix-source-hotspot {
+  border: 2px solid rgba(160, 160, 160, .35);
+  background: transparent;
+}
+
+.matrix-source-hotspot:hover {
+  background: rgba(160, 160, 160, .18);
+  box-shadow: none;
+}
+
+.matrix-source-hotspot.matrix-source-selected {
+  border: 2px solid rgba(160, 160, 160, .85);
+  background: rgba(160, 160, 160, .35);
+  box-shadow:
+    0 0 0 2px rgba(160, 160, 160, .25) inset,
+    0 0 10px rgba(160, 160, 160, .45);
+}
+
+.hotspot.camera-preset-hotspot {
+  border: none;
+  background: transparent;
+}
+
+.hotspot.camera-preset-hotspot:hover {
+  box-shadow: none;
+}
+
+.hotspot.camera-preset-hotspot.preset-pressing {
+  border: 2px solid rgba(160, 160, 160, .85);
+  background: rgba(160, 160, 160, .35);
+  box-shadow:
+    0 0 0 2px rgba(160, 160, 160, .35) inset,
+    0 0 12px rgba(160, 160, 160, .65);
+}
+
+.camera-preset-status {
+  position: absolute;
+  left: 54.5%;
+  top: 79.58%;
+  z-index: 50;
+  color: black;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  font-size: 22px;
+  font-weight: bold;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+
+.camera-preset-status.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.mic-hotspot {
+  border: 2px solid #f97316;
+  background: rgba(249, 115, 22, .22);
+}
+
+.mic-hotspot.mic-muted-active,
+.hotspot.mic-muted-active,
+.hotspot.muted-active {
+  border: 2px solid #ef4444;
+  background: rgba(239, 68, 68, .45);
+}
+
+.mic-volume-button-hotspot {
+  border: 2px solid #facc15;
+  background: rgba(250, 204, 21, .22);
+}
+
+.mic-volume-fader-hotspot {
+  border: 2px solid #38bdf8;
+  background: rgba(56, 189, 248, .12);
+  overflow: visible;
+}
+
+.mic-volume-fill {
+  position: absolute;
+  left: 35%;
+  right: 35%;
+  bottom: 0;
+  height: 50%;
+  background: rgba(56, 189, 248, .45);
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.mic-volume-knob {
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  height: 12px;
+  bottom: calc(50% - 6px);
+  background: #e0f2fe;
+  border: 1px solid rgba(15, 23, 42, .65);
+  border-radius: 999px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .35);
+  pointer-events: none;
+}
+
+.source-hotspot .source-dot {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #9ca3af;
+  border: 2px solid rgba(255, 255, 255, .9);
+  box-sizing: border-box;
+}
+
+.source-hotspot.source-active {
+  border: 2px solid #22c55e;
+  background: rgba(34, 197, 94, .18);
+}
+
+.source-hotspot.source-active .source-dot {
+  background: #22c55e;
+}
+
+.camera-hotspot {
+  border: none;
+  background: transparent;
+}
+
+.camera-hotspot.camera-active {
+  border: 2px solid #9ca3af;
+  background: rgba(156, 163, 175, .35);
+}
+
+.volume-hotspot {
+  overflow: visible;
+  background: rgba(255, 255, 255, .06);
+}
+
+.volume-fill {
+  position: absolute;
+  left: 0;
+  top: 18%;
+  bottom: 18%;
+  width: 50%;
+  background: rgba(143, 167, 183, .95);
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+.volume-knob {
+  position: absolute;
+  top: 10%;
+  bottom: 10%;
+  width: 12px;
+  left: calc(50% - 6px);
+  background: #e5edf5;
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 1px rgba(15, 23, 42, .55),
+    0 1px 4px rgba(0, 0, 0, .35);
+  pointer-events: none;
+}
+
+#current-screen-label,
+#status-readout {
+  margin-top: 12px;
+  font-weight: bold;
+  color: #93c5fd;
+}
+
+#current-screen-label,
+#status-readout {
+  margin-top: 12px;
+  font-weight: bold;
+  color: #93c5fd;
+}
