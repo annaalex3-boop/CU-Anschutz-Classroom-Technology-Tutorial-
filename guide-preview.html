@@ -1115,9 +1115,9 @@ function grade(){
  render();$('coach').querySelector('h3').focus({preventScroll:true})
 }
 function learningSupport(){
- const topic=$('session').hidden?'classroom technology':lesson()?.name||'classroom technology';
+ const topic=$('session').hidden?'using the classroom touch panel':['starting and ending class','setting up a hybrid class','using the classroom microphones','troubleshooting room audio','connecting my laptop','framing the camera'][activity]||'using the classroom touch panel';
  modal('In-person training','<p>Would you like to practice in your classroom? Call AV support at <a href="tel:+13037244357">303-724-4357 (4-HELP)</a> and ask how to arrange a walkthrough.</p><p>Use this note when you contact your training team.</p><textarea id="requestText" aria-label="Editable training request" rows="5"></textarea><div class="actions">'+btn('copyRequest','Copy request','black')+btn('close','Done')+'</div><p id="copyStatus" role="status">Nothing is sent from this page.</p>');
- $('requestText').value='Hello, I’d like an in-person walkthrough of '+topic.toLowerCase()+'. My classroom is [building and room]. I’m available [dates and times]. I’d especially like to practice [topic]. Thank you!';
+ $('requestText').value='Hello, I’d like to schedule an in-person walkthrough. I’d especially like help with '+topic+'. My classroom is [building and room]. I’m available [dates and times]. Thank you!';
 }
 async function copyRequest(){
  const input=$('requestText'),msg=$('copyStatus');
