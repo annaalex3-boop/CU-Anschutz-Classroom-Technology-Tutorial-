@@ -557,6 +557,42 @@ button.cable{display:flex;flex-direction:column;gap:.85cqw;background:white;bord
 }
 
 
+.lastCaption{font-size:13px;padding:6px 13px;background:#fff9ed;color:#413725;line-height:1.32}
+.lastCaption b{margin-right:6px}
+#voiceDetail{font-size:14px;text-wrap:pretty}
+#studio{max-width:1080px;padding:10px 0 45px}
+.studioTop{margin-bottom:18px}
+.studioHeader{display:flex;align-items:center;gap:20px}
+#studio h1{font-size:clamp(30px,4.2vw,44px);margin:2px 0}
+#studio .kicker{color:#715721}
+.draftInfo{margin:20px 0;max-width:75ch}
+.studioGrid{display:grid;grid-template-columns:minmax(255px,31%) minmax(0,1fr);gap:18px;align-items:start}
+.studioGrid aside,.studioGrid article,.exportRow{background:white;border:1px solid var(--border);border-radius:14px;padding:22px;box-shadow:0 3px 8px #13222508}
+#studio label{font-size:15px;font-weight:650;display:block;margin-bottom:6px}
+#studio textarea,#studio select{display:block;width:100%;padding:10px;border-radius:8px;font:inherit;border:1px solid #a9afae;background:#fdfdfc;color:inherit}
+#studio textarea{resize:vertical;min-height:80px;line-height:1.45;margin-bottom:12px}
+#studio textarea:focus,#studio select:focus{outline:3px solid var(--blue);outline-offset:1px}
+#studio h2{margin:12px 0 21px}
+#scenes{display:grid;gap:4px;margin-top:14px;max-height:420px;overflow:auto}
+#scenes button{justify-content:start;text-align:left;padding:8px;border-radius:6px;font-weight:500}
+#scenes button[aria-current="true"]{color:#423415;background:#f5ebd0;font-weight:700}
+#draftCount,#lineCount,.exportRow p{font-size:14px;color:#4f5557}
+#saveStatus,#fileStatus{font-size:14px;color:#155e4b;margin-top:15px}
+.editorFoot{margin:3px 0 15px}
+.exportRow{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:18px}
+.exportRow .actions{flex:none}
+.exportRow p{max-width:62ch}
+#studio .actions{gap:8px}
+#studio button:disabled{opacity:.65}
+@media(max-width:800px){
+.studioGrid{display:block}.studioGrid aside{margin-bottom:12px}
+#scenes{max-height:135px}.exportRow{display:block}.exportRow .actions{margin-top:12px}
+.studioGrid article,.studioGrid aside,.exportRow{padding:15px}
+#studio .actions button{font-size:14px;padding:9px;min-height:40px}
+#studio select{font-size:15px}
+}
+
+
 </style>
 </head>
 <body>
@@ -583,7 +619,7 @@ button.cable{display:flex;flex-direction:column;gap:.85cqw;background:white;bord
 <div class="row"><h2>Practice by task</h2><div id="progress"></div></div>
 <div id="cards"></div>
 <section class="finals"><div><h2>Try it on your own</h2><p>Set up the room without prompts, then check your work.</p></div><div class="actions"><button class="secondary" data-check="1" id="check1">Hybrid class</button><button class="secondary" data-check="2" id="check2">Microphones</button></div></section>
-<div class="row foot"><button class="ask" data-action="training">Need in-person training?</button><span>Based on the standard CU Anschutz panel. Equipment varies by room.</span><button id="clear" data-action="clear" hidden>Clear progress</button></div>
+<div class="row foot"><button class="ask" data-action="training">Need in-person training?</button><span>Based on the standard CU Anschutz panel. Equipment varies by room.</span><button data-author="open">Edit Maya’s scripts</button><button id="clear" data-action="clear" hidden>Clear progress</button></div>
 </div>
 </section>
 <section class="wrap" id="session" hidden aria-label="Practice session">
@@ -599,6 +635,25 @@ button.cable{display:flex;flex-direction:column;gap:.85cqw;background:white;bord
 <section id="room" aria-label="Simulated room"></section>
 </div>
 </section>
+<section id="studio" hidden class="wrap" aria-labelledby="studioTitle">
+ <div class="row studioTop"><button data-author="close">← Back to tutorial</button><button data-audio="settings"><i data-icon="sliders"></i> Guide settings</button></div>
+ <div class="studioHeader"><span class="face" aria-hidden="true"></span><div><div class="kicker">Instructor preview</div><h1 id="studioTitle" tabindex="-1">Maya’s scripts</h1></div></div>
+ <p class="draftInfo">Edit the words faculty see and hear. Drafts stay in this browser. Export a copy to share your revisions for publication.</p>
+ <div class="studioGrid">
+  <aside><label for="sectionPick">Activity</label><select id="sectionPick"></select>
+  <div id="scenes" aria-label="Prompts"></div></aside>
+  <article><div class="row"><span id="scriptPosition" class="kicker"></span><span id="draftCount"></span></div>
+  <h2 id="sceneTitle"></h2>
+  <div id="scriptFields"></div>
+  <div class="row editorFoot"><span id="lineCount"></span><button data-author="original">Restore original</button></div>
+  <div class="actions"><button class="black" id="listenLine" data-author="listen">Listen to draft</button><button class="secondary" data-author="prev">Previous</button><button class="gold" data-author="next">Next prompt</button></div>
+  <p id="saveStatus" role="status"></p>
+  </article>
+ </div>
+ <div class="exportRow"><div><b>Keep a copy of your scripts</b><p>Export includes all six activities. Import replaces your drafts in this browser after confirmation.</p></div>
+ <div class="actions"><input type="file" hidden id="scriptFile" accept=".json,application/json"><button class="secondary" data-author="import">Import scripts</button><button class="black" data-author="export">Export scripts</button></div></div>
+ <p role="status" id="fileStatus"></p>
+</section>
 </main>
 <div role="status" class="sr" id="announce"></div>
 <dialog aria-labelledby="dialogTitle"><div id="modal"></div></dialog>
@@ -607,6 +662,7 @@ button.cable{display:flex;flex-direction:column;gap:.85cqw;background:white;bord
 'use strict';
 const $=id=>document.getElementById(id);
 const icons={
+ next:'M5 5v14l11-7zM19 5v14',
  sliders:'M3 7h4m4 0h10M3 17h10m4 0h4M7 4h4v6H7zM13 14h4v6h-4z',
  silent:'M3 9h4l5-5v16l-5-5H3zM16 10l5 5m0-5-5 5',
  pause:'M7 5h2v14H7zM15 5h2v14h-2z',
@@ -828,6 +884,7 @@ function back(){
  cancelHold();document.body.classList.remove('large','practicing');$('expand').innerHTML=icon('expand')+'Enlarge panel';$('session').hidden=true;$('landing').hidden=false;cards();$('welcome').focus({preventScroll:true});scrollTo(0,0);
 }
 function launch(id,independent=false){
+ if(!$('session').hidden){stopSpeech();reading=''}
  challenge=independent;passed=false;
  cancelHold();document.body.classList.add('practicing');activity=id;index=0;room=challenge?challengeRoom(id):lesson()?.setup()||initial(true);message='';tone='';hint=false;selected=false;historyStack=[];checkpoint=snapshot();
  $('landing').hidden=true;$('session').hidden=false;render();scrollTo(0,0);$('coach').querySelector('h2').focus({preventScroll:true});
@@ -851,7 +908,7 @@ function expected(c){
 function guidance(c){
  if(!hint||!c)return '';
  let target=expected(c),key=keys[room.page].find(k=>k.id===target);
- return '<div class="note tip">'+(target&&target!==c.target&&key?'First select '+key.label+'. ': '')+c.hint+'</div>';
+ return '<div class="note tip">'+(target&&target!==c.target&&key?'First select '+key.label+'. ': '')+escapeScript(c.hint)+'</div>';
 }
 function whenBack(c,id){return (id==='exit'||id==='no')&&room.page===c.page}
 function act(id,value){
@@ -922,9 +979,10 @@ function outside(action){
 const synth=window.speechSynthesis;
 const speechOK=!!(synth && window.SpeechSynthesisUtterance);
 let narration=false, playback='idle', reading='', generation=0, utterance=null, offset=0, watchdog, nudge;
-let portrait=true, voiceId='', rate=1, challenge=false, passed=false;
-const demo='Hi, I’m Maya, your virtual AV guide. I’ll walk you through each step and wait while you try it.';
-const listenPref='cu-guide-preferences-v3';
+let portrait=true, voiceId='', rate=.8, challenge=false, passed=false;
+let demo='Hi, I’m Maya, your virtual AV guide. I’ll walk you through each step and wait while you try it.';
+let currentSpeech='',pendingLine=null,transitionTimer=null,previewing=false;
+const listenPref='cu-guide-preferences-v31';
 try{
  const p=JSON.parse(localStorage.getItem(listenPref)||'{}');
  if([.8,1,1.2].includes(p.rate))rate=p.rate;
@@ -932,10 +990,29 @@ try{
 }catch{}
 function rememberVoice(){try{localStorage.setItem(listenPref,JSON.stringify({voice:voiceId,rate,portrait}))}catch{}}
 function voices(){try{return synth.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang))}catch{return []}}
-function pickVoice(){
- const vs=voices(), us=vs.filter(v=>/^en[-_]US/i.test(v.lang));
- return vs.find(v=>v.voiceURI===voiceId)||us.find(v=>/Aria|Jenny|Ava|Samantha|Zira|Google US English|Joanna|Allison|Serena/i.test(v.name))||us.find(v=>v.default)||us[0]||vs[0];
+
+function rankVoice(v){
+ const name=v.name,region=/^en[-_]US/i.test(v.lang)?18:0;
+ const quality=/Natural|Neural|Premium/i.test(name)?90:/Enhanced|Google US English/i.test(name)?66:/Online|Google/i.test(name)?32:0;
+ const match=/Aria|Jenny|Ava|Samantha|Google US English|Joanna|Allison|Serena|Emma|Michelle|Sonia|Luna|Zira|Libby|Olivia|Karen|Susan|Fiona|Victoria|Tessa|Moira|Nicky|Sara|Catherine|Alicia/i.test(name)?38:0;
+ return quality+region+match+(v.default?2:0);
 }
+function orderedVoices(){return voices().filter(v=>!/bad news|bahh|bells|boing|bubbles|cellos|good news|hysterical|pipe organ|trinoids|whisper|zarvox|wobble|superstar|junior|jester|grandma|grandpa|wobble|organ|deranged/i.test(v.name)).sort((a,b)=>rankVoice(b)-rankVoice(a)||a.name.localeCompare(b.name))}
+function pickVoice(id=voiceId){
+ const vs=orderedVoices();
+ return vs.find(v=>v.voiceURI===id)||vs[0];
+}
+function fillVoices(id){
+ const sel=$('voicePick');sel.innerHTML='';
+ sel.add(new Option('Automatic · recommended',''));
+ for(const v of orderedVoices())sel.add(new Option(v.name+' · '+v.lang,v.voiceURI));
+ sel.value=id;if(sel.selectedIndex<0)sel.selectedIndex=0;describeVoice();
+}
+function describeVoice(){
+ const sel=$('voicePick'),v=pickVoice(sel.value);
+ $('voiceDetail').textContent=(v?'Device voice · '+v.name:'Using your browser’s default voice.');
+}
+
 function phonetics(t){
  return t.replace(/303-724-4357 \(4-HELP\)/g,'three oh three, seven two four, four three five seven')
  .replace(/Windows \+ P/g,'Windows plus P').replace(/\+/g,' plus ').replace(/×/g,'X')
@@ -944,14 +1021,17 @@ function phonetics(t){
 const mini=(action,label,i,extra='')=>'<button type="button" data-audio="'+action+'" aria-label="'+label+'" title="'+label+'">'+icon(i)+extra+'</button>';
 function voiceBar(){
  const active=playback==='playing',paused=playback==='paused';
+ const finishing=pendingLine!==null;
  const label=active?'Pause':paused?'Resume':narration?'Replay':'Audio off';
- return '<div class="voiceBar">'+(portrait?'<span class="face" aria-hidden="true"></span>':'')+'<div class="speaker"><b>'+(portrait?'Maya':'Audio guide')+'</b><small>'+(active?'Speaking':paused?'Paused':narration?'Audio on':'Audio off')+'</small></div>'+
- (narration?mini(active||paused?'pause':'replay',label,active?'pause':paused?'play':'reset','<span>'+label+'</span>')+((active||paused)?mini('replay','Replay from start','reset'):'')+mini('off','Turn off audio','volume'):mini('on','Turn on audio','silent','<span>Listen</span>'))+
- mini('settings','Guide settings','sliders')+'</div>';
+ return '<div class="voiceBar">'+(portrait?'<span class="face" aria-hidden="true"></span>':'')+'<div class="speaker"><b>'+(portrait?'Maya':'Audio guide')+'</b><small>'+(active?(finishing?'Finishing…':'Speaking'):paused?'Paused':narration?'Audio on':'Audio off')+'</small></div>'+
+ (narration?mini(active||paused?'pause':'replay',label,active?'pause':paused?'play':'reset','<span>'+label+'</span>')+(finishing?mini('next','Skip to current prompt','next'):((active||paused)?mini('replay','Replay from start','reset'):''))+mini('off','Turn off audio','volume'):mini('on','Turn on audio','silent','<span>Listen</span>'))+
+ mini('settings','Guide settings','sliders')+'</div>'+(finishing?'<div class="lastCaption"><b>Finishing</b> '+escapeScript(currentSpeech)+'</div>':'');
 }
 function paint(){
  const el=$('speechTools');
  const k=document.activeElement?.dataset?.audio;
+ if($('listenLine'))$('listenLine').textContent=previewing&&playback==='playing'?'Stop playback':'Listen to draft';
+ if($('hearVoice'))$('hearVoice').textContent=previewing&&playback==='playing'?'Stop playback':'Test voice';
  document.body.classList.toggle('speaking',playback==='playing');
  document.body.classList.toggle('noPortrait',!portrait);
  $('sample').innerHTML=icon(playback==='playing'?'stop':'play')+(playback==='playing'?'Stop preview':'Preview voice');
@@ -965,7 +1045,8 @@ function paint(){
  }
 }
 function stopSpeech(){
- generation++;clearTimeout(watchdog);
+ generation++;clearTimeout(watchdog);clearTimeout(transitionTimer);transitionTimer=null;
+ pendingLine=null;currentSpeech='';previewing=false;
  if(utterance)try{synth.cancel()}catch{}
  playback='idle';utterance=null;offset=0;
 }
@@ -973,22 +1054,42 @@ function speechFail(){
  stopSpeech();narration=false;
  $('notice').hidden=false;paint();
 }
-function readLine(line,start=0){
- stopSpeech();reading=line;
+function finishedPrompt(){
+ const next=pendingLine;
+ stopSpeech();
+ if(next!==null&&narration){
+  const token=generation;
+  transitionTimer=setTimeout(()=>{
+   if(token!==generation)return;
+   transitionTimer=null;readLine(reading);
+  },320);
+ }
+ paint();
+}
+function readLine(line,start=0,preview=false,continuing=false){
+ const savedNext=pendingLine;
+ stopSpeech();
+ if(continuing)pendingLine=savedNext;
+ else if(!preview)reading=line;
  if(!line){paint();return}
- if(!speechOK){speechFail();return}
+ currentSpeech=line;previewing=preview;
  $('notice').hidden=true;
  const token=generation;
  playback='playing';paint();
- const text=phonetics(line);
+ const sel=preview&&$('voicePick')&&document.querySelector('dialog').open?$('voicePick'):null;
+ const choice=sel?sel.value:voiceId;
+ const pace=sel?Number($('speedPick').value):rate;
+
+ if(!speechOK){speechFail();return}
+ const text=phonetics(line).replace(/\s+/g,' ').trim();
  function part(pos){
   if(token!==generation)return;
-  if(pos>=text.length){stopSpeech();paint();return}
+  if(pos>=text.length){finishedPrompt();return}
   offset=pos;
   const sentence=text.slice(pos).match(/^.*?[.?!](?:\s+|$)/)?.[0]||text.slice(pos);
   try{
    const u=new window.SpeechSynthesisUtterance(sentence.trim());utterance=u;
-   const v=pickVoice();u.lang=v?.lang||'en-US';if(v)u.voice=v;u.rate=rate*.96;
+   const v=pickVoice(choice);u.lang=v?.lang||'en-US';if(v)u.voice=v;u.rate=pace*.96;
    const valid=()=>generation===token&&utterance===u;
    watchdog=setTimeout(()=>{if(valid())speechFail()},7000);
    u.onstart=()=>{if(valid()){clearTimeout(watchdog);watchdog=setTimeout(()=>{if(valid())speechFail()},Math.max(20000,sentence.length*250))}};
@@ -1001,14 +1102,24 @@ function readLine(line,start=0){
  part(start);
 }
 function pauseGuide(){
- if(playback==='paused')return readLine(reading,offset);
+
+ if(playback==='paused')return readLine(currentSpeech,offset,previewing,true);
  if(playback==='playing'){
-  const old=offset;stopSpeech();offset=old;playback='paused';paint();
+  const old=offset,line=currentSpeech,next=pendingLine,preview=previewing;
+  stopSpeech();offset=old;currentSpeech=line;pendingLine=next;previewing=preview;playback='paused';paint();
  }
 }
 function lessonVoice(line){
- clearTimeout(nudge);stopSpeech();reading=line;
- if(narration&&line)readLine(line);else paint();
+ clearTimeout(nudge);
+ const repeatCheck=challenge&&line===reading;
+ reading=line;
+ if(narration&&line&&!previewing&&(playback==='playing'||playback==='paused')){
+  // Only the latest relevant prompt follows the current one.
+  pendingLine=line===currentSpeech?null:line;
+  paint();
+ }else if(narration&&line&&transitionTimer!==null){paint()}
+ else if(narration&&line&&!repeatCheck)readLine(line);
+ else {stopSpeech();paint()}
  if(current()&&!challenge&&!hint&&!current().answers){
   const step=current();
   nudge=setTimeout(()=>{
@@ -1019,38 +1130,46 @@ function lessonVoice(line){
  }
 }
 function settings(){
- modal('Guide settings','<p>Follow Maya’s words on screen or listen as you practice. Audio uses an English voice from your browser or device.</p>'+
- '<label class="setting">Voice<select id="voicePick"></select></label><label class="setting">Speed<select id="speedPick"><option value="0.8">Slower</option><option value="1">Normal</option><option value="1.2">Faster</option></select></label>'+
- '<label class="faceToggle"><input id="facePick" type="checkbox"> Show Maya’s portrait</label><p>Voice, speed and portrait preferences stay in this browser. Audio starts off on each visit.</p>'+
+ modal('Guide settings','<p>Maya finishes her instruction before reading the latest prompt. Select the skip button to move ahead. Try a voice and pace below.</p>'+
+ '<label class="setting">Voice<select id="voicePick"></select></label><label class="setting">Speed<select id="speedPick"><option value="0.8">Slower (default)</option><option value="1">Normal</option><option value="1.2">Faster</option></select></label>'+
+ '<button id="hearVoice" class="secondary" data-audio="test">Test voice</button><p id="voiceDetail"></p><label class="faceToggle"><input id="facePick" type="checkbox"> Show Maya’s portrait</label><p>Voice, speed and portrait preferences stay in this browser. Audio starts off on each visit.</p>'+
  '<div class="actions">'+btn('applyVoice','Save settings','black')+btn('close','Cancel')+'</div>');
- const sel=$('voicePick');sel.add(new Option('Automatic',''));
- for(const v of voices())sel.add(new Option(v.name+' · '+v.lang,v.voiceURI));
- sel.value=voiceId; if(sel.selectedIndex<0)sel.selectedIndex=0;
+ fillVoices(voiceId);
+ $('voicePick').onchange=()=>{stopSpeech();paint();describeVoice()};
+ $('speedPick').onchange=()=>{stopSpeech();paint()};
  $('speedPick').value=String(rate);$('facePick').checked=portrait;
 }
 function voiceClick(k){
+ if(k==='test'){if(previewing&&playback==='playing'){stopSpeech();paint()}else readLine(demo,0,true);return}
+ if(k==='next'){readLine(reading);return}
+
  if(k==='settings'){settings();return}
  if(k==='dismiss'){$('notice').hidden=true;return}
  if(k==='sample'){
-  if(playback==='playing'){stopSpeech();paint()}else readLine(demo);
+  if(playback==='playing'){stopSpeech();paint()}else readLine(demo,0,true);
   return
  }
  if(k==='pause'){pauseGuide();return}
  if(k==='switch'||k==='on'||k==='off'){
   narration=k==='switch'?!narration:k==='on';
   if(!narration){stopSpeech();paint();return}
-  if($('session').hidden){readLine(demo);return}
+  if($('session').hidden){if(previewing&&playback==='playing'){previewing=false;reading=demo;paint()}else readLine(demo);return}
  }
  if(k==='replay'||k==='on'){narration=true;readLine(reading)}
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playback==='playing')pauseGuide()});
 window.addEventListener('pagehide',()=>{clearTimeout(nudge);stopSpeech()});
-if(speechOK)voices();
+if(speechOK){
+ voices();
+ synth.addEventListener?.('voiceschanged',()=>{const box=$('voicePick');if(box&&document.querySelector('dialog').open)fillVoices(box.value)});
+}
+document.querySelector('dialog').addEventListener?.('close',()=>{if(previewing){stopSpeech();paint()}});
+
 
 
 
 const introLines=[
- 'Welcome to the lectern. Touch the gold screen to start the room. Take your time. This is a simulation.',
+ 'Welcome to the lectern. This is a simulation, so take your time. When you’re ready, touch the gold screen to start the room.',
  'Let’s get your slides and Zoom audience onto different displays. Start by opening PowerPoint on the Podium PC.',
  'Gooseneck is already unmuted on the panel. The light on the Shure base is off. Press the button on the base to turn it green.',
  'A video is playing, but the room is silent. Find Mute on the main panel and tap it to restore the sound.',
@@ -1138,27 +1257,27 @@ function coach(){
  };
  if(challenge){
   const g=goals[activity];line=passed?g.recap:message||g.brief;
-  body='<h3 tabindex="-1">'+(passed?'Setup verified':g.title)+'</h3><p>'+ (passed?g.recap:g.brief)+'</p>'+
+  body='<h3 tabindex="-1">'+(passed?'Setup verified':g.title)+'</h3><p>'+escapeScript(passed?g.recap:g.brief)+'</p>'+
    (message?'<div class="note tip">'+message+'</div>':'')+
    '<div class="actions">'+(passed?onward()+retry+extra:btn('grade','Check my setup','black')+'<button class="secondary" data-launch="'+activity+'">Guide me</button>')+'</div>';
  }else if(done){
   const check=goals[activity]?'<button class="black" data-check="'+activity+'">Try on your own</button>':'';
   const label=completed.size===lessons.length?'All six activities complete':'Activity complete';
   line=label+'. '+l.recap;
-  body='<h3>'+label+'</h3><p>'+l.recap+'</p><div class="actions">'+check+onward()+retry+extra+'</div>';
+  body='<h3>'+label+'</h3><p>'+escapeScript(l.recap)+'</p><div class="actions">'+check+onward()+retry+extra+'</div>';
  }else if(free){
   line=message||tips[room.page];
-  body='<h3>'+names[room.page]+'</h3><p>'+line+'</p><div class="actions">'+btn('showAll',icon('show')+(hint?'Hide controls':'Highlight controls'))+'</div>';
+  body='<h3>'+names[room.page]+'</h3><p>'+escapeScript(line)+'</p><div class="actions">'+btn('showAll',icon('show')+(hint?'Hide controls':'Highlight controls'))+'</div>';
  }else{
   const tipsHTML=guidance(c);
   const correction=message&&tone!=='ok'&&!hint;
   const prompt=correction?message:c.task;
-  line=hint?tipsHTML.replace(/<[^>]+>/g,''):prompt;
-  body='<h3>'+(correction?'Let’s try that again':c.title)+'</h3><p>'+prompt+'</p>'+tipsHTML+
+  line=hint?decodeHint(tipsHTML):prompt;
+  body='<h3>'+(correction?'Let’s try that again':c.title)+'</h3><p>'+escapeScript(prompt)+'</p>'+tipsHTML+
    '<div class="actions">'+(correction?btn('repeat','See task'): '')+(c.answers?'':btn('hint',icon('hint')+(hint?'Hide hint':'Show me')))+btn('resetstep','Reset step')+'</div>';
   if(message&&!hint){
    const good=tone==='ok';
-   bottom='<div class="guideBottom '+(good?'success':'practiceWarning')+'"><b>'+icon(good?'check':'hint')+(good?'What changed':'Your task')+'</b>'+(good?message:c.task)+'</div>';
+   bottom='<div class="guideBottom '+(good?'success':'practiceWarning')+'"><b>'+icon(good?'check':'hint')+(good?'What changed':'Your task')+'</b>'+escapeScript((good?message:c.task))+'</div>';
   }
  }
  $('coach').innerHTML=heading+'<div class="guideBody">'+body+'</div>';
@@ -1238,7 +1357,7 @@ function practiceComputer(c){
  let html='',title='Practice desktop';
  if(c.answers){
   title='Quick check';
-  html=(activity===1?desktopPractice(c):'')+'<div class="question"><h3>'+c.task+'</h3>'+c.answers.map((t,i)=>pick(i,t)).join('')+'</div>';
+  html=(activity===1?desktopPractice(c):'')+'<div class="question"><h3>'+escapeScript(c.task)+'</h3>'+c.answers.map((t,i)=>pick(i,t)).join('')+'</div>';
  }else if(hardware[c.action]){
   title='Equipment check';html=micPractice(c.action);
  }else if(['hdmi','usb'].includes(c.action)){
@@ -1320,7 +1439,7 @@ function modal(title,html){
  $('modal').innerHTML='<div class="row"><h2 id="dialogTitle">'+title+'</h2><button aria-label="Close" data-action="close">'+icon('close')+'</button></div>'+html;
  document.querySelector('dialog').showModal();
 }
-const closeDialog=()=>document.querySelector('dialog').close();
+const closeDialog=()=>{if(previewing){stopSpeech();paint()}document.querySelector('dialog').close()};
 function controls(){
  modal(names[room.page],'<p>'+tips[room.page]+'</p><div class="line">'+keys[room.page].map(k=>k.id==='volume'?'<label>Volume<input type="range" min="0" max="100" value="'+room.volume+'" data-key="volume"></label>':'<button data-key="'+k.id+'">'+keyLabel(k)+(hint&&k.id===expected(current())?' · Try this':'')+'</button>').join('')+'</div>');
 }
@@ -1356,9 +1475,9 @@ document.addEventListener('change',e=>{
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const {launch:id,key,out,action,audio,check:trial}=b.dataset;
- if(audio){voiceClick(audio);return}
+ if(audio){voiceClick(audio);return} if(b.dataset.author){authorAction(b.dataset.author,b);return}
  if(trial){closeDialog();runCheck(Number(trial));return}
- if(b.id==='brand'){back();return}
+ if(b.id==='brand'){if(!$('studio').hidden)authorAction('close');else back();return}
  if(id!=null){closeDialog();launch(Number(id));return}
  if(out!=null){outside(out);return}
  if(key){closeDialog();act(key);return}
@@ -1370,7 +1489,7 @@ document.addEventListener('click',e=>{
  case 'copyRequest':copyRequest();break;
  case 'grade':grade();break;
  case 'applyVoice':{
-  voiceId=$('voicePick').value;rate=Number($('speedPick').value);portrait=$('facePick').checked;rememberVoice();closeDialog();paint();
+  stopSpeech();voiceId=$('voicePick').value;rate=Number($('speedPick').value);portrait=$('facePick').checked;rememberVoice();closeDialog();paint();
   if(narration&&!$('session').hidden)readLine(reading);
   break
  }
@@ -1388,8 +1507,108 @@ document.addEventListener('click',e=>{
  case 'guide':modal('How to practice','<p>Choose Audio on before starting, or Listen during practice. Maya reads the words on screen, waits for your action and adjusts the next prompt. Pause, replay or turn audio off at any time. Use Guide settings to change voice, speed or portrait.</p><p>Try it on your own lets you check a room setup without instructions. Select Guide me to return to guided practice.</p><ol><li>Choose an activity and follow the prompt. Use <b>Show me</b> to locate a control or get a hint.</li><li>Try the controls on the panel. Watch the camera preview or <b>Room status</b> as you practice. <b>Undo</b> reverses an action. <b>Reset step</b> restores the task.</li><li>On a small screen, use <b>Panel controls</b> for a larger list. Use Tab and Enter or Space with a keyboard. Arrow keys change volume.</li></ol><p>For a live demonstration, choose <b>Explore freely</b> and enlarge the panel. On a phone, rotate to landscape for a wider view.</p><p>All equipment, meeting windows and levels are simulated. No sign-in or access to your camera or microphone is needed. Completion marks stay in this browser when storage is available.</p><p class="credits">Equipment photos · <a target="_blank" rel="noopener" href="https://www.markertek.com/product/mx418d-c/shure-mx418d-c-18-inch-gooseneck-mic-desktop-base-10ft-cable-w-cardioid-capsule">MX418D/C, Markertek</a> · <a target="_blank" rel="noopener" href="https://www.medumuzikmarket.com/shure-qlxd1-kablosuz-bodypack-verici">QLXD1, Medu</a> · <a target="_blank" rel="noopener" href="https://www.shure.com/en-US/products/wireless-systems/qlx-d_digital_wireless/qlxd2_sm58">QLXD2, Shure</a></p>'+btn('close','Got it','black'));break;
  }
 });
+
+function escapeScript(t){return String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
+function decodeHint(html){return html.replace(/<[^>]+>/g,'').replaceAll('&gt;','>').replaceAll('&lt;','<').replaceAll('&amp;','&')}
+const scriptKey='cu-maya-script-drafts-v1', scriptSections=['Welcome',...lessons.map(l=>l.name),'Skills checks'];
+const scenes=[];
+const homeCopy={greeting:demo};
+function addScene(group,id,title,object,field,label,extra){
+ const fields=[{field,label}];if(extra)fields.push(extra);
+ for(const f of fields){f.id=id+'.'+f.field;f.original=object[f.field];f.object=object}
+ scenes.push({group,id,title,fields});
+}
+addScene(0,'welcome','Meet Maya',homeCopy,'greeting','Welcome message');
+lessons.forEach((l,i)=>{
+ l.steps=l.steps.map((item,j)=>{
+  const obj={...item};
+  addScene(i+1,'activity'+i+'.step'+j,obj.title,obj,'task',obj.answers?'Question':'Spoken instruction',obj.answers?{field:'why',label:'Answer explanation'}:{field:'hint',label:'Show me hint'});
+  return obj
+ });
+ addScene(i+1,'activity'+i,'Activity complete',l,'recap','Closing reminder');
+});
+for(const [id,g] of Object.entries(goals))addScene(7,'check'+id,g.title,g,'brief','Challenge',{field:'recap',label:'After a successful check'});
+const allFields=scenes.flatMap(s=>s.fields);
+let sceneIndex=0,fieldIndex=0,draftAvailable=true,importCandidate=null;
+const validScript=t=>typeof t==='string'&&t.trim().length>0&&t.length<=400;
+function applyScripts(values){
+ for(const f of allFields)f.object[f.field]=validScript(values?.[f.id])?values[f.id]:f.original;
+ demo=homeCopy.greeting;$('introText').textContent=demo;
+}
+function scriptValues(){return Object.fromEntries(allFields.map(f=>[f.id,f.object[f.field]]))}
+try{applyScripts(JSON.parse(localStorage.getItem(scriptKey)||'{}'))}catch{}
+function saveScripts(){
+ demo=homeCopy.greeting;$('introText').textContent=demo;
+ try{localStorage.setItem(scriptKey,JSON.stringify(Object.fromEntries(allFields.filter(f=>f.original!==f.object[f.field]).map(f=>[f.id,f.object[f.field]]))));draftAvailable=true}
+ catch{draftAvailable=false}
+}
+function stopPreview(){if(previewing){stopSpeech();paint()}}
+function openStudio(){
+ stopSpeech();paint();$('session').hidden=true;$('landing').hidden=true;$('studio').hidden=false;
+ const sel=$('sectionPick');sel.innerHTML='';scriptSections.forEach((name,i)=>sel.add(new Option(name,String(i))));
+ sel.onchange=()=>showScene(scenes.findIndex(s=>s.group===Number(sel.value)));
+ showScene(sceneIndex);$('studioTitle').focus({preventScroll:true});scrollTo(0,0);
+}
+function showScene(n){
+ stopPreview();sceneIndex=clamp(n,0,scenes.length-1);fieldIndex=0;
+ const item=scenes[sceneIndex],group=scenes.filter(s=>s.group===item.group),pos=group.indexOf(item)+1;
+ $('sectionPick').value=String(item.group);
+ $('scriptPosition').textContent='Prompt '+pos+' of '+group.length;
+ $('sceneTitle').textContent=item.title;
+ $('scenes').innerHTML=group.map((s,i)=>'<button data-author="pick" data-scene="'+scenes.indexOf(s)+'" aria-current="'+(s===item)+'">'+(i+1)+'. '+escapeScript(s.title)+'</button>').join('');
+ $('scriptFields').innerHTML=item.fields.map((f,i)=>'<label for="field'+i+'">'+f.label+'</label><textarea id="field'+i+'" rows="'+(i?3:4)+'" maxlength="400"></textarea>').join('');
+ item.fields.forEach((f,i)=>{
+  const box=$('field'+i);box.value=f.object[f.field];
+  box.onfocus=()=>{if(fieldIndex!==i)stopPreview();fieldIndex=i;updateDraft()};
+  box.oninput=()=>{stopPreview();fieldIndex=i;
+   if(validScript(box.value)){f.object[f.field]=box.value.trim();saveScripts()}
+   updateDraft()
+  };
+  box.onblur=()=>{if(!validScript(box.value)){box.value=f.object[f.field];updateDraft()}};
+ });
+ document.querySelector('[data-author="prev"]').disabled=n===0;
+ document.querySelector('[data-author="next"]').disabled=n===scenes.length-1;
+ updateDraft()
+}
+function updateDraft(){
+ const f=scenes[sceneIndex].fields[fieldIndex],s=$('field'+fieldIndex).value;
+ const count=allFields.filter(f=>f.original!==f.object[f.field]).length;
+ $('draftCount').textContent=count===1?'1 edit':count+' edits';
+ $('lineCount').textContent=s.length+' / 400 · '+f.label;
+ $('saveStatus').textContent=!validScript(s)?'Enter some text to keep this edit.':!draftAvailable?'Browser storage is blocked. Export your work before leaving.':count?'Draft saved in this browser. Return to the tutorial to try it.':'Original wording. Changes save automatically.';
+ document.querySelector('[data-author="original"]').disabled=f.object[f.field]===f.original;
+ $('listenLine').disabled=!validScript(s);
+}
+function authorAction(k,b){
+ const f=scenes[sceneIndex].fields[fieldIndex];
+ switch(k){
+  case 'open':openStudio();break;
+  case 'close':$('studio').hidden=true;if(window.location.hash==='#scripts')window.history.replaceState(null,'',window.location.pathname+window.location.search);back();break;
+  case 'prev':case 'next':showScene(sceneIndex+(k==='next'?1:-1));break;
+  case 'pick':showScene(Number(b.dataset.scene));break;
+  case 'listen':if(previewing&&playback==='playing'){stopPreview();break}readLine(f.object[f.field],0,true);break;
+  case 'original':stopPreview();f.object[f.field]=f.original;$('field'+fieldIndex).value=f.original;saveScripts();updateDraft();break;
+  case 'export':{
+   const url=URL.createObjectURL(new Blob([JSON.stringify({format:'maya-1',scripts:scriptValues()},null,2)],{type:'application/json'}));
+   const a=document.createElement('a');a.href=url;a.download='Maya-classroom-scripts.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);break}
+  case 'import':$('scriptFile').click();break;
+  case 'accept':if(importCandidate){applyScripts(importCandidate);saveScripts();importCandidate=null;closeDialog();showScene(0);$('fileStatus').textContent='Imported. Review the prompts before sharing.'}break;
+ }
+}
+$('scriptFile').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ try{
+  if(file.size>256000)throw Error();
+  const data=JSON.parse(await file.text());
+  if(data.format!=='maya-1'||!allFields.every(f=>validScript(data.scripts?.[f.id])))throw Error();
+  importCandidate=data.scripts;
+  modal('Replace local drafts?','<p>This will load the selected scripts into this browser. Export your current edits first if you want to keep them.</p><div class="actions"><button class="black" data-author="accept">Replace drafts</button>'+btn('close','Cancel')+'</div>')
+ }catch{importCandidate=null;$('fileStatus').textContent='Choose a valid Maya script export. No drafts were changed.'}
+};
+window.addEventListener('hashchange',()=>{if(window.location.hash==='#scripts'&&$('session').hidden)openStudio()});
+
 $('introText').textContent=demo;
-paint();cards();
+paint();cards();if(window.location?.hash==='#scripts')openStudio();
 </script>
 </body>
 </html>
