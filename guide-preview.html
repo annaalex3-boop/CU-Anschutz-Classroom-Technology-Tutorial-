@@ -604,7 +604,7 @@ button.cable{display:flex;flex-direction:column;gap:.85cqw;background:white;bord
 <div id="notice" hidden role="status">Voice unavailable. Follow the written guide or choose a different voice. <button data-audio="settings">Settings</button><button data-audio="dismiss">Dismiss</button></div><main>
 <section id="landing" aria-labelledby="welcome">
 <div class="hero"><div class="wrap"><div class="welcomeText">
-<div class="kicker">Faculty training · Preview</div>
+<div id="versionLabel" class="kicker">Faculty training · Preview</div>
 <h1 id="welcome" tabindex="-1">Classroom touch panel</h1>
 <p>Practice using the controls you’ll find at the lectern. Nothing you try here affects a real classroom.</p>
 <div class="actions"><button id="begin" class="gold" data-launch="0">Start guided practice</button>
@@ -638,7 +638,7 @@ button.cable{display:flex;flex-direction:column;gap:.85cqw;background:white;bord
 <section id="studio" hidden class="wrap" aria-labelledby="studioTitle">
  <div class="row studioTop"><button data-author="close">← Back to tutorial</button><button data-audio="settings"><i data-icon="sliders"></i> Guide settings</button></div>
  <div class="studioHeader"><span class="face" aria-hidden="true"></span><div><div class="kicker">Instructor preview</div><h1 id="studioTitle" tabindex="-1">Maya’s scripts</h1></div></div>
- <p class="draftInfo">Edit the words faculty see and hear. Drafts stay in this browser. Export a copy to share your revisions for publication.</p>
+ <p id="draftCopy" class="draftInfo">Edit the words faculty see and hear. Drafts stay in this browser. Export a copy to share your revisions for publication.</p>
  <div class="studioGrid">
   <aside><label for="sectionPick">Activity</label><select id="sectionPick"></select>
   <div id="scenes" aria-label="Prompts"></div></aside>
@@ -859,7 +859,8 @@ lessons[2].steps.splice(5,0,
  physical('handheld','Power on the Handheld','A guest will use the Shure QLX-D handheld. Turn on the microphone before you unmute it.','Use the power switch on the handle.'),
  step('mic','mic1','Unmute the Handheld','In Mic Controls, tap Mute under Handheld to unmute the guest’s mic.','Use Mute in the second column.',s=>!s.mics[1]));
 lessons[2].recap='Check for green on the Shure base and unmute Gooseneck. For Lavalier or Handheld, check wireless power first and then unmute the matching channel.';
-const storageKey='cu-panel-preview-3';
+const suggested=new URLSearchParams(window.location?.search||'').get('scripts')==='suggested';
+const storageKey=suggested?'cu-panel-suggested-v1':'cu-panel-preview-3';
 let verified=new Set();
 try{verified=new Set(JSON.parse(localStorage.getItem(storageKey+'-checks')||'[]').filter(n=>n===1||n===2))}catch{}
 let completed=new Set();
@@ -979,7 +980,7 @@ function outside(action){
 const synth=window.speechSynthesis;
 const speechOK=!!(synth && window.SpeechSynthesisUtterance);
 let narration=false, playback='idle', reading='', generation=0, utterance=null, offset=0, watchdog, nudge;
-let portrait=true, voiceId='', rate=.8, challenge=false, passed=false;
+let portrait=true, voiceId='', rate=1, challenge=false, passed=false;
 let demo='Hi, I’m Maya, your virtual AV guide. I’ll walk you through each step and wait while you try it.';
 let currentSpeech='',pendingLine=null,transitionTimer=null,previewing=false;
 const listenPref='cu-guide-preferences-v31';
@@ -1131,7 +1132,7 @@ function lessonVoice(line){
 }
 function settings(){
  modal('Guide settings','<p>Maya finishes her instruction before reading the latest prompt. Select the skip button to move ahead. Try a voice and pace below.</p>'+
- '<label class="setting">Voice<select id="voicePick"></select></label><label class="setting">Speed<select id="speedPick"><option value="0.8">Slower (default)</option><option value="1">Normal</option><option value="1.2">Faster</option></select></label>'+
+ '<label class="setting">Voice<select id="voicePick"></select></label><label class="setting">Speed<select id="speedPick"><option value="0.8">Slower</option><option value="1">Normal (default)</option><option value="1.2">Faster</option></select></label>'+
  '<button id="hearVoice" class="secondary" data-audio="test">Test voice</button><p id="voiceDetail"></p><label class="faceToggle"><input id="facePick" type="checkbox"> Show Maya’s portrait</label><p>Voice, speed and portrait preferences stay in this browser. Audio starts off on each visit.</p>'+
  '<div class="actions">'+btn('applyVoice','Save settings','black')+btn('close','Cancel')+'</div>');
  fillVoices(voiceId);
@@ -1510,7 +1511,7 @@ document.addEventListener('click',e=>{
 
 function escapeScript(t){return String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
 function decodeHint(html){return html.replace(/<[^>]+>/g,'').replaceAll('&gt;','>').replaceAll('&lt;','<').replaceAll('&amp;','&')}
-const scriptKey='cu-maya-script-drafts-v1', scriptSections=['Welcome',...lessons.map(l=>l.name),'Skills checks'];
+const scriptKey=suggested?'cu-maya-suggested-v1':'cu-maya-script-drafts-v1', scriptSections=['Welcome',...lessons.map(l=>l.name),'Skills checks'];
 const scenes=[];
 const homeCopy={greeting:demo};
 function addScene(group,id,title,object,field,label,extra){
@@ -1536,6 +1537,14 @@ function applyScripts(values){
  demo=homeCopy.greeting;$('introText').textContent=demo;
 }
 function scriptValues(){return Object.fromEntries(allFields.map(f=>[f.id,f.object[f.field]]))}
+if(suggested){
+ const revised={"welcome.greeting": "Welcome to CU Anschutz. I’m Maya, your AV guide. Choose a task, or explore the panel on your own. This simulation won’t change anything in a classroom.", "activity0.step0.task": "You’re at the lectern. Touch the gold screen to start the room.", "activity0.step1.task": "The displays are on and Podium PC is selected. What’s your next step?", "activity0.step1.why": "Use the keyboard at the lectern to sign in. Never type your password into this simulation.", "activity0.step2.task": "To show a document or small object, tap Document Camera.", "activity0.step3.task": "You’ve selected the document camera. How do you turn it on?", "activity0.step3.why": "Raise the arm and place the item under the lens. Camera Control adjusts the room cameras.", "activity0.step4.task": "To return to your slides, tap Podium PC.", "activity0.step5.task": "You’ve ended the meeting and signed out of the computer. Tap Power Off.", "activity0.step6.task": "Ready to finish? Tap the green YES button to shut down the system.", "activity0.step6.hint": "Choose the green YES button on the left. NO takes you back to class.", "activity0.recap": "The room starts on Podium PC. Sign in at the lectern. After class, sign out before you power off the room.", "activity1.step0.task": "Let’s put slides on the projector screen and Zoom on the TV. Open PowerPoint on the Podium PC.", "activity1.step1.task": "Start your Zoom meeting on the same computer.", "activity1.step2.task": "At the lectern, Windows + P opens display options. Here, choose Extend so each display can show something different.", "activity1.step2.hint": "At the lectern, press Windows + P and check that Extend is selected. Here, just tap Extend.", "activity1.step3.task": "Start the slide show. Look for Presenter View on the podium monitor and slides on the projector screen.", "activity1.step4.task": "Drag the Zoom audience window to the TV. You can also select the window, then the TV.", "activity1.step4.hint": "Select the Zoom audience window on the podium monitor, then select Move Zoom here on the TV.", "activity1.step5.task": "Which window should you share in Zoom so students see your slides without your notes?", "activity1.step6.task": "Now try the touch panel method. Tap Display Control.", "activity1.step7.task": "To choose a different source for each display, tap Advanced Routing.", "activity1.step8.task": "In this example, Left Projector is the screen. In that row, tap Podium PC 1 for slides.", "activity1.step9.task": "In this example, Right Projector is the TV. In that row, tap Podium PC 2 for Zoom.", "activity1.step10.task": "Check for notes on the podium monitor, slides on the screen and Zoom on the TV. Tap EXIT.", "activity1.recap": "Display Control changes what the room sees. Share the slide show separately in Zoom. The numbered sources may vary by room.", "activity2.step0.task": "The panel shows Gooseneck unmuted, but the base light is off. Press the button on the Shure base.", "activity2.step0.hint": "In the room, check for a green light. Here, select Press base button.", "activity2.step1.task": "The base light is green. To walk around while you teach, power on the Lavalier bodypack.", "activity2.step1.hint": "Use Power on Lavalier next to the photo. At the lectern, check the bodypack screen.", "activity2.step2.task": "The bodypack is on. Tap Mic Control.", "activity2.step3.hint": "Find the red × under Lavalier. Tap Mute and check that the status changes to Unmuted.", "activity2.step4.task": "To raise the Lavalier level, tap + once in its column.", "activity2.step5.task": "A guest needs a mic. Turn on the Handheld.", "activity2.step6.task": "The Handheld has power. Tap Mute under Handheld to unmute it.", "activity2.step7.task": "Students on Zoom missed a question from the room. Tap Ceiling Mics Mute to unmute the ceiling microphones.", "activity2.step8.task": "What changes when you unmute the ceiling microphones?", "activity2.step9.task": "To pause all room microphones, tap All Mics Mute. Check that each one shows Muted.", "activity2.step10.task": "You’re back at the lectern. Tap Mute under Gooseneck to unmute only that mic.", "activity2.recap": "For the lectern mic, check the green light on the base. For a wireless mic, check its power. Then check the matching channel in Mic Control.", "activity3.step0.task": "Your video is playing silently. Tap Mute beside Volume to restore room sound.", "activity3.step0.hint": "Use the speaker icon on Home. Mic Control adjusts voices.", "activity3.step1.task": "For this exercise, raise Volume to at least 40%.", "activity3.step2.task": "Room sound is on. If the video is still silent, what else should you check?", "activity3.step3.task": "To find the AV support number, tap Help. This won’t place a call.", "activity3.step4.task": "The support number is 303-724-4357 (4-HELP). Touch anywhere to return.", "activity3.recap": "For silent video, check Mute and Volume on Home, then the video player and computer sound settings.", "activity4.step0.task": "To present from your own computer, tap BYOD Laptop.", "activity4.step1.task": "For slides on the projector screen and TV, you only need HDMI. Connect it now.", "activity4.step2.task": "For room microphones or cameras in Zoom or a recording, leave HDMI connected and add USB.", "activity4.step3.task": "Both cables are connected. How do you use the room microphone and camera in your app?", "activity4.step4.task": "One display is dark. Tap Display Control.", "activity4.step5.task": "Under Right Projector, tap POWER ON. Leave the other display on.", "activity4.step6.task": "Both displays are on. Tap EXIT.", "activity4.step7.task": "Tap Podium PC to switch back. Unplug your laptop when you finish.", "activity4.recap": "HDMI sends your picture to both displays. USB gives your app access to room microphones and cameras. Select those devices in the app.", "activity5.step0.task": "Tap Camera Control. Watch the preview as you make changes.", "activity5.step1.task": "To frame the instructor, tap Podium Camera.", "activity5.step2.task": "Under Zoom, tap + once. Watch the instructor move closer in the preview.", "activity5.step3.task": "Under Pan/Tilt, tap Right. The picture shifts left as the camera turns right.", "activity5.step4.task": "Holding a preset saves over it. To recall the view, briefly tap 1 under Preset.", "activity5.step4.hint": "Tap and release 1. Holding a preset for three seconds saves over the previous view.", "activity5.step5.task": "Tap Audience Camera. Look for the class in the preview.", "activity5.step6.task": "Tap Podium Camera to return to the instructor.", "activity5.step7.task": "Tap EXIT to return to the main panel.", "activity5.recap": "Select the camera first. Tap a preset briefly to recall it. Check your framing in Zoom or the recording app.", "check1.brief": "For this exercise, Podium PC 1 has slides and Podium PC 2 has Zoom. Show slides on Left Projector and Zoom on Right Projector. Keep both displays on.", "check2.brief": "Your Lavalier is powered on. You’re walking around and taking questions for Zoom. Leave only Lavalier and Ceiling Mics unmuted."};
+ for(const f of allFields)if(validScript(revised[f.id]))f.original=revised[f.id];
+ applyScripts({});
+ $('versionLabel').textContent='Faculty training · Suggested wording';
+ $('studioTitle').textContent='Maya’s scripts · Suggested wording';
+ $('draftCopy').textContent='You’re editing the suggested wording. Changes save separately in this browser. Your original scripts and drafts stay unchanged.';
+}
 try{applyScripts(JSON.parse(localStorage.getItem(scriptKey)||'{}'))}catch{}
 function saveScripts(){
  demo=homeCopy.greeting;$('introText').textContent=demo;
@@ -1590,7 +1599,7 @@ function authorAction(k,b){
   case 'original':stopPreview();f.object[f.field]=f.original;$('field'+fieldIndex).value=f.original;saveScripts();updateDraft();break;
   case 'export':{
    const url=URL.createObjectURL(new Blob([JSON.stringify({format:'maya-1',scripts:scriptValues()},null,2)],{type:'application/json'}));
-   const a=document.createElement('a');a.href=url;a.download='Maya-classroom-scripts.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);break}
+   const a=document.createElement('a');a.href=url;a.download=suggested?'Maya-suggested-scripts.json':'Maya-classroom-scripts.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);break}
   case 'import':$('scriptFile').click();break;
   case 'accept':if(importCandidate){applyScripts(importCandidate);saveScripts();importCandidate=null;closeDialog();showScene(0);$('fileStatus').textContent='Imported. Review the prompts before sharing.'}break;
  }
